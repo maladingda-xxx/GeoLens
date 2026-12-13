@@ -1,0 +1,16 @@
+beforeProject { p ->
+    if (p.path == ':app') {
+        p.pluginManager.withPlugin('com.android.application') {
+            p.android.testOptions.unitTests.includeAndroidResources = true
+            p.android.sourceSets.test.kotlin.srcDir(p.rootProject.file("specs/002-modern-naturalism/host"))
+            p.dependencies.add("testImplementation","org.robolectric:robolectric:4.16.1")
+            p.dependencies.add("testImplementation","androidx.compose.ui:ui-test-junit4")
+            p.tasks.withType(Test).configureEach {
+                maxHeapSize = '3g'
+                systemProperty 'geolens.preview.dir', p.rootProject.file('build/field-preview').absolutePath
+                systemProperty 'robolectric.dependency.repo.url', 'https://maven.aliyun.com/repository/central'
+            }
+        }
+    }
+}
+

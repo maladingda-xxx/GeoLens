@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "observations": [
+    {
+      "id": "rock", "asset": "mock/rock.jpg", "category": "ROCK", "title": "颗粒分明的岩石标本",
+      "clues": ["示意图中有浅色与深色颗粒交错", "颗粒边界紧密，未见层状排列", "画面无法提供硬度或新鲜断面信息"],
+      "candidates": [{"label": "花岗岩类（演示候选）", "reason": "粗粒、交织的矿物外观可作为一个观察方向"}],
+      "uncertainty": "这是预设示意图与预设文案，不是对照片的真实识别。真实判断还需要尺度、产地和专业检测。",
+      "nextObservation": "放入尺子作为尺度，拍整体与新鲜断面；不要敲击道路设施或保护区内岩石。",
+      "timelineEligible": false,
+      "answers": [
+        {"question": "为什么", "answer": "示意图用不同色块模拟矿物颗粒。颗粒形态是线索，但照片不能替代成分、硬度和结构检测。", "uncertainty": "仅解释此演示插画。"},
+        {"question": "怎么看", "answer": "观察颗粒大小是否均匀、能否辨认晶体形状，并用尺子提供尺度。不要在危险边坡采样。", "uncertainty": "不能据此确定岩性。"},
+        {"question": "年代", "answer": "颗粒外观本身不能给出可靠的岩石年龄。这个演示不提供精确年代。", "uncertainty": "需要野外关系与合适的测年方法。"}
+      ]
+    },
+    {
+      "id": "plant", "asset": "mock/plant.jpg", "category": "PLANT", "title": "叶脉清楚的植物观察",
+      "clues": ["示意图展示绿色长叶与中央主脉", "茎与叶片的相对位置可观察", "缺少花、果实、比例尺和生境信息"],
+      "candidates": [{"label": "草本被子植物（宽泛演示）", "reason": "叶片与茎的形态只能支持非常宽泛的观察方向"}],
+      "uncertainty": "这是预设插画，不能用于确定物种。不要凭图片采食、药用或接触不认识的植物。",
+      "nextObservation": "拍摄整株、叶背、叶序与花果，记录生境；不摘取受保护或无法确认身份的植物。",
+      "timelineEligible": false,
+      "answers": [
+        {"question": "叶脉", "answer": "可以比较主脉与侧脉的排列，再看叶缘是否完整。演示图没有提供足够细节来鉴定物种。", "uncertainty": "只描述可见示意特征。"},
+        {"question": "能吃", "answer": "不能根据这张演示图或相似照片判断能否食用。请不要采食，并咨询合格的专业人员。", "uncertainty": "应用不提供食用判断。"},
+        {"question": "补拍", "answer": "保留整株与局部照片，补充叶背、叶序、花果和尺度。保持距离，避免破坏生境。", "uncertainty": "信息增加也不等于自动完成鉴定。"}
+      ]
+    },
+    {
+      "id": "fossil", "asset": "mock/fossil.jpg", "category": "FOSSIL", "title": "旋卷纹路的化石观察",
+      "clues": ["示意图表现盘旋壳体的印痕", "壳体分节与围岩接触关系需要更多细节", "没有比例尺、层位或许可信息"],
+      "candidates": [{"label": "菊石类铸型（演示候选）", "reason": "旋卷壳与分节是可供比较的形貌线索"}],
+      "uncertainty": "这是原创插画和预设结果，不是对照片或标本的鉴定。相似纹理由其他成因形成的可能性不能排除。",
+      "nextObservation": "只拍照和记录尺度，不挖掘、不带走。发现疑似化石时遵循当地保护规定并联系专业机构。",
+      "timelineEligible": false,
+      "answers": [
+        {"question": "为什么", "answer": "盘旋形态与分节可让人联想到部分头足类外壳，但还需要真实围岩、内部结构和层位资料。", "uncertainty": "本回答不鉴定实物。"},
+        {"question": "带走", "answer": "不要带走或继续挖掘。化石可能受法律保护，原地记录位置与形态并联系主管部门更合适。", "uncertainty": "具体规定依所在地区而异。"},
+        {"question": "年代", "answer": "演示不提供这块具体标本的年代。生物分类、产出层位和测年资料必须共同审查。", "uncertainty": "外形不能独立给出精确年代。"}
+      ]
+    },
+    {
+      "id": "landform", "asset": "mock/landform.jpg", "category": "LANDFORM", "title": "河流切入层状地形",
+      "clues": ["示意图中有蜿蜒低地与两侧高地", "坡面可辨出分层色带", "无法从一张图确定岩性、流速或形成年代"],
+      "candidates": [{"label": "河谷地貌（演示候选）", "reason": "低地通道与两侧坡面可作为观察流水的起点"}],
+      "uncertainty": "这是预设插画，不是对拍摄地点的鉴定或历史重建。构造、岩性和气候变化也可能参与河谷形成。",
+      "nextObservation": "在安全位置补充上下游、谷坡和尺度信息；远离洪水通道与不稳定陡崖。",
+      "timelineEligible": true,
+      "answers": [
+        {"question": "河流", "answer": "流水能够侵蚀、搬运并沉积物质。演示图将这些过程简化为河谷演化，但不能证明某处实际历史。", "uncertainty": "地点过程仍是推测。"},
+        {"question": "岩层", "answer": "图中色带用于解释相对层位，不代表已确认的岩性或年代。真实层序需结合露头和区域资料。", "uncertainty": "演示剖面不是实测图。"},
+        {"question": "多久", "answer": "这张示意图不能提供实际形成时间。演示时间轴会把未知年代明确写出来。", "uncertainty": "没有测年资料时不应给出精确数字。"}
+      ]
+    }
+  ]
+}

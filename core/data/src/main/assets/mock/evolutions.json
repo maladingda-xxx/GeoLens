@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "samples": [
+    {
+      "id": "river-valley", "title": "河谷：从沉积到流水雕刻", "asset": "mock/landform.jpg",
+      "stages": [
+        {"order": 0, "name": "物质在低处汇聚", "sceneCue": "DEPOSITION", "age": null, "reconstruction": "假设这里曾存在汇水低地，泥沙可能逐渐堆积。此句不是对该地点历史的鉴定。", "factIds": ["strata.superposition"]},
+        {"order": 1, "name": "地形高差形成", "sceneCue": "LIFT", "age": null, "reconstruction": "示意构造活动或区域抬升提供高差；所选照片不能证明这一具体过程。", "factIds": ["tectonic.plates"]},
+        {"order": 2, "name": "流水下切与搬运", "sceneCue": "EROSION", "age": null, "reconstruction": "若流水是主要动力，河道可能下切并搬移物质，谷坡也会继续变化。", "factIds": ["uplift.erosion"]},
+        {"order": 3, "name": "今天的观察窗口", "sceneCue": "PRESENT", "age": null, "reconstruction": "现今形态仍可能受流水、重力和风化共同影响。演示不给出该地点的精确年代。", "factIds": []}
+      ]
+    },
+    {
+      "id": "plateau-edge", "title": "台地边缘：抬升后的差异侵蚀", "asset": "mock/rock.jpg",
+      "stages": [
+        {"order": 0, "name": "层状物质形成", "sceneCue": "DEPOSITION", "age": null, "reconstruction": "把剖面色带假设为不同时期沉积物，并未据此判断真实岩性。", "factIds": ["strata.superposition"]},
+        {"order": 1, "name": "区域抬升", "sceneCue": "LIFT", "age": null, "reconstruction": "示意台地被抬升到较高位置；真实原因需要区域构造资料。", "factIds": ["tectonic.plates"]},
+        {"order": 2, "name": "坡面退缩", "sceneCue": "EROSION", "age": null, "reconstruction": "不同物质的抗蚀性可能不同，流水与重力共同塑造坡脚和崖缘。", "factIds": ["uplift.erosion"]},
+        {"order": 3, "name": "现今剖面", "sceneCue": "PRESENT", "age": null, "reconstruction": "画面只保留一个解释性切面，不包含实际测绘或采样数据。", "factIds": []}
+      ]
+    }
+  ]
+}

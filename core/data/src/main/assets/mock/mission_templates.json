@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "templates": [
+    {"id": "rock-texture", "category": "ROCK", "goal": "在安全位置观察一块岩石的颜色、颗粒和层理。", "completion": "保存 1 条岩石类别且关联本任务的发现。", "safety": "只在稳固、允许进入的区域观察，不敲击道路设施、保护地或他人财产。"},
+    {"id": "plant-whole", "category": "PLANT", "goal": "记录一株植物从整株到叶片背面的形态。", "completion": "保存 1 条植物类别且关联本任务的发现。", "safety": "不采食、不药用尝试、不摘取受保护植物；对不认识植物只远距离拍摄。"},
+    {"id": "fossil-record", "category": "FOSSIL", "goal": "用照片和尺度记录一处疑似化石的原地形态。", "completion": "保存 1 条化石类别且关联本任务的发现。", "safety": "不挖掘、不带走；遵守当地化石保护法规并联系专业机构。"},
+    {"id": "landform-slope", "category": "LANDFORM", "goal": "从安全观景点记录一处山坡、河谷或台地的整体形态。", "completion": "保存 1 条地貌类别且关联本任务的发现。", "safety": "远离陡崖、洪水通道和落石区；不为了拍照进入封闭路段。"},
+    {"id": "general-observe", "category": null, "goal": "任选一个自然对象，记录线索、疑问和下一步观察。", "completion": "保存 1 条发现并关联本演示任务。", "safety": "保持距离、不破坏生境；任务仅用于观察演示。"}
+  ]
+}

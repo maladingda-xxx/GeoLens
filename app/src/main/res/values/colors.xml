@@ -1,0 +1,5 @@
+<resources>
+    <color name="paper">#F5F3EB</color>
+    <color name="forest">#294D3B</color>
+    <bool name="light_system_bars">true</bool>
+</resources>

@@ -1,0 +1,33 @@
+package com.example.geolens.ui
+
+import com.example.geolens.domain.Failure
+import com.example.geolens.domain.Source
+
+internal val Source.fieldLabel: String
+    get() = when (this) {
+        Source.MOCK -> "MOCK / 演示"
+        Source.ONLINE -> "在线 / 观察建议"
+    }
+
+internal val Failure.fieldMessage: String
+    get() = when (this) {
+        Failure.CANCELLED -> "操作已取消。"
+        Failure.DENIED -> "系统权限未授予或已撤回。可检查权限后再试。"
+        Failure.LOCATION_DISABLED -> "系统定位已关闭。已保存的记录仍可查看。"
+        Failure.LOCATION_UNAVAILABLE -> "没有得到可用定位。可到信号较好的地方重试。"
+        Failure.TIMEOUT -> "本次等待超时。可重试，不会清除已有结果。"
+        Failure.CAMERA_UNAVAILABLE -> "相机暂时不可用或被占用。可以导入照片或打开演示样例。"
+        Failure.INVALID_IMAGE -> "无法读取图片。请重新选择本机照片或打开演示样例。"
+        Failure.IMAGE_TOO_LARGE -> "图片超出可处理大小。请裁剪后重新选择。"
+        Failure.STORAGE -> "未能写入设备存储。请检查可用空间后重试。"
+        Failure.NOT_FOUND -> "找不到该记录或本地照片。"
+        Failure.INVALID_INPUT -> "输入不符合要求，请检查后重试。"
+        Failure.BUSY -> "正在处理另一个操作。"
+        Failure.NOT_CONFIGURED -> "尚未连接在线服务。请前往「我的」中的设置，或使用本地演示。"
+        Failure.CONSENT_REQUIRED -> "请重新确认发送内容和接收方。"
+        Failure.AUTHORIZATION -> "连接被拒绝，请检查服务地址或更新临时凭据。"
+        Failure.RATE_LIMITED -> "请求过于频繁，请稍后重试。"
+        Failure.INSUFFICIENT_EVIDENCE -> "现有线索不足。可保留观察、补拍，或另开通用演示。"
+        Failure.INVALID_RESPONSE -> "未收到完整有效的回答。已有结果已保留。"
+        Failure.NETWORK -> "未能完成连接。请检查网络后手动重试。"
+    }
