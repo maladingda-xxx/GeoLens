@@ -20,8 +20,7 @@ fun ObservationPane(
     val session = state.session ?: return
     val result = session.analysis ?: return
     val asking = state.phase == LensPhase.ASKING
-    FieldImage(state.previewFile, "观察照片", Modifier.fillMaxWidth().aspectRatio(1.45f))
-    Column(Modifier.padding(horizontal = gutter, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Report(result)
         if (result.timelineEligible) Action("地球时光机", onTimeline, mark = Mark.Layers, secondary = true, enabled = !asking)
         else Note("这次观察没有足够的地貌线索。可在「探索」中查看地貌演变示例。")

@@ -42,7 +42,7 @@ fun Report(result: Analysis) {
     }
     Kicker("尚待确认")
     Text(result.uncertainty)
-    Column(Modifier.fillMaxWidth().background(palette.surfaceContainer).padding(16.dp),
+    Column(Modifier.fillMaxWidth().background(palette.surfaceContainer, MaterialTheme.shapes.medium).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("下一步观察", style = type.titleMedium, color = palette.primary)
         Text(result.nextObservation)

@@ -2,21 +2,34 @@ package com.example.geolens.feature.explore
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import com.example.geolens.domain.Source
+import com.example.geolens.domain.discovery.Discovery
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import com.example.geolens.domain.RecordId
+import com.example.geolens.feature.museum.MuseumViewModel
+import com.example.geolens.feature.museum.Specimen
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.example.geolens.R
@@ -42,7 +55,7 @@ internal fun greeting(hour: Int) = when (hour) {
 fun ExploreScreen(
     viewModel: ExploreViewModel, onLens: () -> Unit, onMuseum: (Boolean) -> Unit,
     onTasks: () -> Unit, onSample: (String) -> Unit, onAchievements: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier, dock: Dp, museum: MuseumViewModel, onOpen: (RecordId) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var now by remember { mutableStateOf(Calendar.getInstance()) }
@@ -52,77 +65,185 @@ fun ExploreScreen(
         onPauseOrDispose { }
     }
     val date = remember(now) { SimpleDateFormat("M月d日  EEEE", Locale.CHINA).format(now.time) }
-    val stats = remember(state.savedDiscoveries, state.progress) { state.stats() }
-    val reader = state.interests.singleOrNull()?.let { "${it.label}爱好者" } ?: "探索者"
-    Column(modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 32.dp)) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 16.dp)) {
-            val width = maxWidth.value / androidx.compose.ui.platform.LocalDensity.current.fontScale
-            val compact = width < 310
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box {
-                        Glyph(Mark.Hill, if (compact) 28.dp else 34.dp, palette.primary)
-                        Box(Modifier.padding(start = if (compact) 17.dp else 21.dp, top = 3.dp)
-                            .size(if (compact) 6.dp else 7.dp).background(Clay, CircleShape))
+    val scroll = rememberScrollState()
+    val reduced = LocalReducedMotion.current
+    var guide by rememberSaveable { mutableStateOf<GuidePhoto?>(null) }
+    BoxWithConstraints(modifier) {
+        val scale = (maxWidth / 390.dp).coerceIn(1f, 1.4f)
+        val margin = 16.dp * scale
+        val gap = 8.dp * scale
+        val side = (maxWidth - margin * 2 - gap * 2) / 3
+        val heroHeight = minOf(maxWidth * .775f, maxHeight * .36f).coerceAtLeast(224.dp)
+        val limit = with(LocalDensity.current) { (heroHeight - 68.dp).toPx() }
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = dock + 20.dp)) {
+            Box(Modifier.fillMaxWidth().background(Night).clip(RectangleShape)) {
+                FieldArt(R.drawable.field_alpine, "雪山与湖泊 · 示意",
+                    Modifier.matchParentSize().graphicsLayer {
+                        if (!reduced) translationY = scroll.value * .18f
+                    })
+                Box(Modifier.matchParentSize().background(Brush.verticalGradient(
+                    0f to Color.Black.copy(.25f), .3f to Color.Black.copy(.1f), .44f to Color.Transparent,
+                    .68f to Color.Transparent, .91f to Color.Black.copy(.46f), 1f to Color.Black.copy(.32f))))
+                Column(Modifier.fillMaxWidth().heightIn(min = heroHeight), verticalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.statusBarsPadding().padding(horizontal = margin).padding(top = 14.dp * scale, bottom = 4.dp)) {
+                        Text(date, color = Paper, fontSize = 13.sp * scale, lineHeight = 20.sp * scale)
+                        Text("探索", color = Paper, style = type.displaySmall.copy(
+                            shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(.35f), blurRadius = 12f)), fontSize = 34.sp * scale,
+                            lineHeight = 43.sp * scale, modifier = Modifier.semantics { heading() })
                     }
-                    Text("GeoLens", fontSize = if (compact) 23.sp else 28.sp,
-                        fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
-                        lineHeight = 34.sp, letterSpacing = (-1).sp, color = palette.primary)
+                    Row(Modifier.fillMaxWidth().clickable { onSample("river-valley") }
+                        .heightIn(min = 60.dp * scale).padding(horizontal = margin, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Glyph(Mark.Hill, 26.dp * scale, Paper)
+                        Text("流水如何雕刻河谷？", color = Paper, style = type.bodyLarge, fontSize = 16.sp * scale,
+                            lineHeight = 23.sp * scale, modifier = Modifier.weight(1f, false))
+                        Glyph(Mark.Next, 16.dp * scale, Paper)
+                    }
                 }
-                Column(horizontalAlignment = if (width < 270) Alignment.Start else Alignment.End) {
-                    Text("${greeting(now.get(Calendar.HOUR_OF_DAY))}，$reader", style = type.labelLarge)
-                    Text(date, style = type.bodySmall, color = palette.onSurfaceVariant)
-                }
+            }
+            val empty = state.notebookReady && state.savedDiscoveries.isEmpty()
+            Row(Modifier.padding(horizontal = margin).fillMaxWidth().clickable {
+                if (empty) onLens() else onMuseum(false)
+            }.heightIn(min = 52.dp * scale), verticalAlignment = Alignment.CenterVertically) {
+                SectionTitle("最近发现", scale, Modifier.weight(1f))
+                if (empty) Text("开始探索", color = palette.primary, style = type.bodyMedium, fontSize = 14.sp * scale)
+                Glyph(Mark.Next, 17.dp * scale, if (empty) palette.primary else palette.onSurfaceVariant)
+            }
+            RecentPhotos(state.savedDiscoveries, state.notebookReady, museum, margin, gap, side, scale,
+                onOpen, onGuide = { guide = it })
+            Column(Modifier.padding(horizontal = margin)) {
+                SectionTitle("地貌探索", scale, Modifier.padding(top = 15.dp * scale, bottom = 9.dp * scale))
+                Terrain("河谷", GuidePhoto.BEND, scale) { onSample("river-valley") }
+                Spacer(Modifier.height(6.dp * scale))
+                Terrain("台地边缘", GuidePhoto.MESA, scale) { onSample("plateau-edge") }
+                Spacer(Modifier.height(16.dp))
+                val active = state.progress.count { !it.completed }
+                IndexRow(Mark.Task, "探索任务", if (active == 0) null else "$active 项进行中", onTasks)
+                HorizontalDivider(color = palette.outlineVariant, thickness = Dp.Hairline)
+                IndexRow(Mark.Medal, "探索足迹", null, onAchievements)
             }
         }
-        Box(Modifier.fillMaxWidth().heightIn(min = 296.dp).clip(MaterialTheme.shapes.large).background(Night)) {
-            Image(painterResource(R.drawable.field_lake), "松林与群山环抱的高山湖泊",
-                Modifier.matchParentSize(), contentScale = ContentScale.Crop)
-            Box(Modifier.matchParentSize().background(Brush.verticalGradient(
-                0f to Color.Transparent, .34f to Color(0x18132119), .67f to Color(0xAD091A12), 1f to Color(0xE0102019))))
-            Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(24.dp).padding(top = 72.dp)) {
-                Kicker("今日探索", Color.White)
-                Text("读懂眼前的山野", Modifier.padding(top = 6.dp, bottom = 18.dp).semantics { heading() },
-                    style = type.headlineLarge, color = Color.White)
-                Action("开始探索", onLens, Modifier, Mark.Camera, color = Paper, ink = Forest, expand = false)
-            }
+        // Fade content out below the floating controls, including the system gesture area.
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(dock)
+            .background(Brush.verticalGradient(.08f to Color.Transparent,
+                .6f to palette.surface.copy(alpha = .78f), .85f to palette.surface)))
+        Box(Modifier.fillMaxWidth().graphicsLayer {
+            alpha = if (reduced) { if (scroll.value > limit) 1f else 0f }
+                else ((scroll.value - limit + 56.dp.toPx()) / 56.dp.toPx()).coerceIn(0f, 1f)
+        }.background(Night.copy(.94f)).statusBarsPadding().padding(10.dp).clearAndSetSemantics {},
+            contentAlignment = Alignment.Center) {
+            Text("探索", color = Paper, style = type.titleMedium)
         }
-        Column(Modifier.padding(horizontal = 6.dp)) {
-            Row(Modifier.fillMaxWidth().padding(top = 18.dp).clickable(role = Role.Button, onClick = { onMuseum(false) })
-                .heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("我的野外手记", Modifier.weight(1f).semantics { heading() }, style = type.headlineSmall)
-                Glyph(Mark.Next, 18.dp, palette.onSurfaceVariant)
-            }
-            if (!state.notebookReady) Skeleton("正在翻开手记…") else {
-                Notebook(stats, onMuseum, onTasks)
-            }
-            HorizontalDivider(Modifier.padding(top = 16.dp))
-            Heading("地貌探索", Modifier.padding(top = 14.dp, bottom = 12.dp))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Terrain("河谷", "流水的雕刻", R.drawable.field_bend, Modifier.weight(1f)) { onSample("river-valley") }
-            Terrain("台地边缘", "岩层的起伏", R.drawable.field_mesa, Modifier.weight(1f)) { onSample("plateau-edge") }
-        }
-        Column(Modifier.padding(top = 16.dp, start = 6.dp, end = 6.dp)) {
-            val active = state.progress.count { !it.completed }
-            IndexRow(Mark.Task, "探索任务", if (active == 0) "你的下一次发现，从这里开始" else "$active 项进行中", onTasks)
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            IndexRow(Mark.Medal, "探索足迹", "查看成就与达成条件", onAchievements)
+    }
+    guide?.let { photo ->
+        GuideSheet(examples.first { it.photo == photo }, { guide = null }) {
+            guide = null
+            onLens()
         }
     }
 }
 
 @Composable
-private fun Terrain(label: String, detail: String, photo: Int, modifier: Modifier, onOpen: () -> Unit) {
-    Column(modifier.clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onOpen)) {
-        Image(painterResource(photo), null, Modifier.fillMaxWidth().aspectRatio(1.42f)
-            .clip(MaterialTheme.shapes.medium), contentScale = ContentScale.Crop)
-        Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, Modifier.weight(1f), style = type.titleMedium)
-            Glyph(Mark.Arrow, 18.dp, palette.primary)
+private fun SectionTitle(label: String, scale: Float, modifier: Modifier) {
+    Text(label, modifier.semantics { heading() }, style = type.headlineSmall,
+        fontSize = 21.sp * scale, lineHeight = 29.sp * scale)
+}
+
+private data class Example(val photo: GuidePhoto, val title: String, val prompt: String)
+
+private val examples = listOf(
+    Example(GuidePhoto.FERN, "蕨类", "看看叶片两侧的小叶是怎样排列的。再翻到叶背，找找有没有成排的小圆点。"),
+    Example(GuidePhoto.SANDSTONE, "砂岩", "沿着一条纹理看过去。它在哪里变细，又在哪里和另一组纹理相交？"),
+    Example(GuidePhoto.CONE, "松果", "从松果底部选一片鳞片，沿斜线向上数一数。换个方向，还能找到另一条螺旋线吗？"),
+)
+
+@Composable
+private fun RecentPhotos(
+    recent: List<Discovery>, ready: Boolean, museum: MuseumViewModel,
+    margin: Dp, gap: Dp, side: Dp, scale: Float, onOpen: (RecordId) -> Unit, onGuide: (GuidePhoto) -> Unit,
+) {
+    val tile = Modifier.size(side).clip(RoundedCornerShape(12.dp * scale)).background(palette.surfaceContainer)
+    if (!ready) {
+        Row(Modifier.padding(horizontal = margin), horizontalArrangement = Arrangement.spacedBy(gap)) {
+            repeat(3) { Box(tile) }
         }
-        Note(detail)
+        Spacer(Modifier.height(25.dp * scale))
+        return
+    }
+    LazyRow(contentPadding = PaddingValues(horizontal = margin), horizontalArrangement = Arrangement.spacedBy(gap)) {
+        items(recent.size.coerceIn(3, 12),
+            key = { recent.getOrNull(it)?.id?.toString() ?: "example-$it" },
+            contentType = { if (it < recent.size) "record" else "example" }) { index ->
+            val record = recent.getOrNull(index)
+            val example = if (record == null) examples[index - recent.size] else null
+            Column(Modifier.width(side).photoTap {
+                if (record != null) onOpen(record.id) else onGuide(requireNotNull(example).photo)
+            }) {
+                if (record != null) {
+                    Box(tile) {
+                        Specimen(record, museum, Modifier.matchParentSize(), 512)
+                        if (record.source == Source.MOCK) {
+                            Text(record.source.fieldLabel, Modifier.align(Alignment.BottomStart).padding(6.dp)
+                                .background(Night.copy(.72f), RoundedCornerShape(7.dp)).padding(horizontal = 5.dp, vertical = 2.dp),
+                                color = Paper, fontSize = 10.sp * scale, lineHeight = 14.sp * scale)
+                        }
+                    }
+                    val title = record.analysis.title.let {
+                        if (record.source == Source.MOCK) it.removeSuffix(" · 流程演示") else it
+                    }
+                    Text(title, Modifier.padding(top = 4.dp), style = type.bodyMedium, fontSize = 14.sp * scale,
+                        lineHeight = 21.sp * scale, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                } else if (example != null) {
+                    GuideImage(example.photo, tile)
+                    Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(example.title, style = type.bodyMedium, fontSize = 14.sp * scale, lineHeight = 21.sp * scale)
+                        Text("示例", Modifier.padding(start = 5.dp), style = type.bodySmall,
+                            fontSize = 11.sp * scale, lineHeight = 17.sp * scale, color = palette.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GuideSheet(example: Example, onDismiss: () -> Unit, onLens: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = palette.surface,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = gutter).padding(bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            GuideImage(example.photo, Modifier.fillMaxWidth().height(220.dp).clip(MaterialTheme.shapes.large))
+            Text("${example.title} · 观察示例", style = type.headlineSmall)
+            Text(example.prompt, style = type.bodyLarge)
+            Action("打开镜头", onLens, mark = Mark.Camera)
+        }
+    }
+}
+
+@Composable
+private fun Modifier.photoTap(onClick: () -> Unit): Modifier {
+    val input = remember { MutableInteractionSource() }
+    val pressed by input.collectIsPressedAsState()
+    val reduced = LocalReducedMotion.current
+    val factor by animateFloatAsState(if (pressed && !reduced) .965f else 1f,
+        if (reduced) snap() else spring(.76f, 900f), label = "轻按照片")
+    return graphicsLayer {
+        scaleX = factor
+        scaleY = factor
+        alpha = if (pressed) .86f else 1f
+    }.clickable(input, null, role = Role.Button, onClick = onClick)
+}
+
+@Composable
+private fun Terrain(label: String, photo: GuidePhoto, scale: Float, onOpen: () -> Unit) {
+    Box(Modifier.fillMaxWidth().aspectRatio(if (photo == GuidePhoto.MESA) 3.45f else 3f).photoTap(onOpen).clip(RoundedCornerShape(14.dp * scale))
+        .background(palette.surfaceContainer)) {
+        GuideImage(photo, Modifier.matchParentSize())
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(
+            .28f to Color.Transparent, 1f to Color.Black.copy(.52f))))
+        Text(label, Modifier.align(Alignment.BottomStart).padding(12.dp * scale), color = Paper,
+            style = type.titleMedium, fontSize = 16.sp * scale, lineHeight = 22.sp * scale)
     }
 }
 

@@ -15,12 +15,14 @@ import androidx.compose.ui.unit.dp
 
 /** Original 24-unit line icons. Interactive labels belong to the parent control. */
 enum class Mark(val path: String) {
+    Locate("M2 11L22 2 14 22 11 14Z"),
+    Down("M5 9l7 7 7 -7"),
     Explore("M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0 -20 M16.5 7.5l-3 6 -6 3 3 -6z"),
     Map("M2 5l7 -3 6 3 7 -3v17l-7 3 -6 -3 -7 3z M9 2v17 M15 5v17"),
     Camera("M3 6h4l2 -3h6l2 3h4q1 0 1 2v10q0 2 -2 2H4q-2 0 -2 -2V8q0 -2 1 -2z M12 9a4 4 0 1 1 0 8a4 4 0 1 1 0 -8"),
-    Book("M12 6Q8 3 2 4v15q6 -1 10 2q4 -3 10 -2V4q-6 -1 -10 2v15 M5.5 8l3 .6 M5.5 12l3 .6"),
-    User("M12 3a4 4 0 1 1 0 8a4 4 0 1 1 0 -8 M4 21a8 7 0 0 1 16 0"),
-    Hill("M1 19L9 5l5 9 3 -5 6 10z M6 11l3 2 3 -2"),
+    Book("M12 6Q8 3 2 4v15q6 -1 10 2q4 -3 10 -2V4q-6 -1 -10 2v15"),
+    User("M12 3a4 4 0 1 1 0 8a4 4 0 1 1 0 -8 M4 21a8 7 0 0 1 16 0z"),
+    Hill("M1 17l5 -6 2 2 M6 15l6 -8 5 7 M15 14l3 -3 5 6"),
     Leaf("M4 20L16 8 M6 18C0 8 9 4 21 3C21 14 18 22 6 18Z M11 13v-4"),
     Gallery("M4 3h16q1 0 1 2v14q0 2 -2 2H5q-2 0 -2 -2V5q0 -2 1 -2z M3 17l6 -6 5 5 3 -3 4 4 M16 7a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0 -3"),
     Next("M9 5l7 7 -7 7"),
@@ -43,11 +45,15 @@ enum class Mark(val path: String) {
 
 @Composable
 fun Glyph(mark: Mark, size: Dp = 24.dp, tint: Color = LocalContentColor.current, filled: Boolean = false) {
-    val path = remember(mark) { PathParser().parsePathString(mark.path).toPath() }
+    val path = remember(mark) {
+        PathParser().parsePathString(mark.path).toPath().apply {
+            if (mark == Mark.Explore) fillType = PathFillType.EvenOdd
+        }
+    }
     Canvas(Modifier.size(size)) {
         scale(this.size.minDimension / 24f, pivot = androidx.compose.ui.geometry.Offset.Zero) {
             if (filled) drawPath(path, tint)
-            drawPath(path, tint, style = Stroke(1.8f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            if (!filled || mark != Mark.Explore) drawPath(path, tint, style = Stroke(1.55f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
 }

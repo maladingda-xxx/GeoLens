@@ -11,9 +11,9 @@ GeoLens 是一个原生 Android 野外探索应用：**一镜探索万物，一�
 - 地图是**本地示意视图，不用于导航**。位置只在你主动点击时读取；路线只在你主动开始且应用处于前台时记录，暂停或中断后恢复会新开一段，不补画缺失区间。
 - 「我的」可设置兴趣、减少动态效果、本地演示/在线模式和 HTTPS 网关；短会话凭据只存在内存中。
 
-当前 UI 见 [002 现代自然主义](specs/002-modern-naturalism/spec.md)、[界面预览](specs/002-modern-naturalism/preview.md) 和 [验证记录](specs/002-modern-naturalism/validation.md)。首页、专题、图鉴空态和个人手记的 [七张摄影](specs/002-modern-naturalism/photography.md) 随包提供。演示素材与真实记录独立标记。
+当前 UI 见 [005 界面预览、手势和验证记录](specs/005-field-motion/README.md)。应用使用[随包摄影](specs/002-modern-naturalism/photography.md)和[生成插图与照片素材](specs/005-field-motion/prompts.md)。演示素材与真实记录独立标记。
 
-从「探索」点「开始探索」进入镜头，或下滑到「探索任务」接受一项任务。在「我的」里设置兴趣，点「设置」管理减动效与连接。默认本地演示，不读取位置或上传照片。实体设备、真实网关、备份迁移与户外走查仍待验证。
+点底栏「镜头」进入取景，或在「探索」中下滑到「探索任务」接受一项任务。在「我的」里设置兴趣，点「设置」管理外观、减动效与连接。默认浅色，可切换深色或跟随系统。默认本地演示，不主动读取位置或上传照片。实体设备、真实网关、备份迁移与户外走查仍待验证。
 
 ## 环境
 
@@ -92,6 +92,7 @@ gateway/                 Python 视觉模型网关、本机 TLS 与 USB 调试�
 specs/003-live-recognition/  在线契约、跨端测试、真机流程与反馈
 specs/001-field-exploration/  业务规范、计划、数据模型、契约、任务和验证记录
 specs/002-modern-naturalism/  UI 规范、设计契约、主机测试、资源授权和布局预览
+specs/005-field-motion/       当前原生页面预览、手势、插图和验证记录
 ```
 
 依赖方向为 `:app → :core:data → :core:domain` 和 `:app → :core:domain`，没有反向依赖，也没有引入 DI 框架、托管后端、付费地图或 Google Play Services 定位。
@@ -102,7 +103,7 @@ specs/002-modern-naturalism/  UI 规范、设计契约、主机测试、资源�
 | --- | --- |
 | Gradle 编译、APK 打包 | 实际执行，见 validation.md |
 | JVM 领域/网关/ViewModel 测试 | 实际执行，见 validation.md |
-| Robolectric + Compose 主机走查 | 执行步骤与覆盖情况见 002 的 validation.md |
+| Robolectric + Compose 主机走查 | 执行步骤与覆盖情况见 [005 验证记录](specs/005-field-motion/README.md) |
 | Room instrumented 测试 | 已编写，需实体手机；本机无设备，未执行 |
 | CameraX、系统选图、定位、权限、轨迹 | 需实体手机，未执行 |
 | 自建网关 | 本地 HTTPS 与替身测试已运行，真实模型和实体手机仍待验证 |

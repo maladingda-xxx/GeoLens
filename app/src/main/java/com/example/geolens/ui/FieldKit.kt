@@ -10,12 +10,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -52,10 +51,7 @@ fun Note(text: String, modifier: Modifier = Modifier, color: Color = palette.onS
 
 @Composable
 fun Kicker(text: String, color: Color = palette.tertiary) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(18.dp, 2.dp).background(Clay))
-        Text(text, style = type.labelLarge, color = color, letterSpacing = 1.sp)
-    }
+    Text(text, style = type.labelLarge, color = color)
 }
 
 @Composable
@@ -68,14 +64,14 @@ fun Action(
     val pressed by interaction.collectIsPressedAsState()
     val reduced = LocalReducedMotion.current
     val scale by animateFloatAsState(if (pressed && !reduced) .975f else 1f,
-        animationSpec = if (reduced) snap() else tween(100), label = "按压")
+        animationSpec = if (reduced) snap() else spring(.76f, 880f), label = "按压")
     val width = if (expand) modifier.fillMaxWidth() else modifier
-    Button(onClick, width.scale(scale).heightIn(min = 50.dp), enabled = enabled,
-        interactionSource = interaction, shape = MaterialTheme.shapes.medium,
+    Button(onClick, width.graphicsLayer { scaleX = scale; scaleY = scale }.heightIn(min = 50.dp), enabled = enabled,
+        interactionSource = interaction, shape = CircleShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (secondary) Color.Transparent else color,
+            containerColor = if (secondary) palette.primaryContainer else color,
             contentColor = if (secondary) color else ink,
-        ), border = if (secondary) BorderStroke(1.dp, palette.outlineVariant) else null,
+        ),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)) {
         if (mark != null) { Glyph(mark, 20.dp); Spacer(Modifier.width(8.dp)) }
         Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, lineHeight = 23.sp)
@@ -115,7 +111,9 @@ fun ToggleRow(label: String, value: Boolean, enabled: Boolean = true, onChange: 
         .toggleable(value, enabled = enabled, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(label, Modifier.weight(1f))
-        Switch(value, null, enabled = enabled, thumbContent = if (value) {{ Glyph(Mark.Check, 16.dp) }} else null)
+        Switch(value, null, enabled = enabled, colors = SwitchDefaults.colors(
+            uncheckedBorderColor = Color.Transparent, uncheckedTrackColor = palette.outlineVariant,
+            checkedThumbColor = Color.White, uncheckedThumbColor = Color.White))
     }
 }
 
@@ -140,15 +138,17 @@ fun EmptyState(mark: Mark, title: String, detail: String) {
 
 @Composable
 fun Skeleton(label: String?, modifier: Modifier = Modifier) {
-    val alpha = if (LocalReducedMotion.current) .52f else {
+    val alpha = if (LocalReducedMotion.current) null else {
         val pulse = rememberInfiniteTransition(label = "读取中")
-        val amount by pulse.animateFloat(.25f, .58f, infiniteRepeatable(tween(850), RepeatMode.Reverse), label = "明暗")
+        val amount = pulse.animateFloat(.25f, .58f, infiniteRepeatable(tween(850), RepeatMode.Reverse), label = "明暗")
         amount
     }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
         if (label != null) Note(label, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         for (fraction in listOf(.95f, .66f)) {
-            Box(Modifier.fillMaxWidth(fraction).height(12.dp).background(palette.outlineVariant.copy(alpha = alpha), MaterialTheme.shapes.small))
+            Box(Modifier.fillMaxWidth(fraction).height(12.dp)
+                .graphicsLayer { this.alpha = alpha?.value ?: .52f }
+                .background(palette.outlineVariant, MaterialTheme.shapes.small))
         }
     }
 }
@@ -160,7 +160,7 @@ fun PhotoCover(
 ) {
     Box(modifier.fillMaxWidth().heightIn(min = minHeight).clip(MaterialTheme.shapes.medium).background(Night),
         contentAlignment = Alignment.BottomStart) {
-        Image(painterResource(image), null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+        FieldArt(image, null, Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
             0f to Color.Transparent, .55f to Color(0x80202B21), 1f to Color(0xE00A1811))))
         CompositionLocalProvider(LocalContentColor provides Color.White) {

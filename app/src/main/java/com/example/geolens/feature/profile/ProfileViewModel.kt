@@ -6,6 +6,7 @@ import com.example.geolens.data.ai.GatewaySession
 import com.example.geolens.data.ai.awaitGateway
 import com.example.geolens.data.mission.MissionRepository
 import com.example.geolens.data.preferences.PreferencesStore
+import com.example.geolens.domain.preferences.Appearance
 import com.example.geolens.domain.Failure
 import com.example.geolens.domain.mission.Achievement
 import com.example.geolens.domain.mission.achievements
@@ -48,6 +49,11 @@ class ProfileViewModel(
         val updated = _state.value.preferences.interests.toMutableSet().apply { if (!add(category)) remove(category) }
         prefs.interests(updated)
         _state.value = _state.value.copy(preferences = _state.value.preferences.copy(interests = updated))
+    }
+
+    fun setAppearance(value: Appearance) {
+        prefs.appearance(value)
+        _state.value = _state.value.copy(preferences = _state.value.preferences.copy(appearance = value))
     }
 
     fun setReduceMotion(value: Boolean) {

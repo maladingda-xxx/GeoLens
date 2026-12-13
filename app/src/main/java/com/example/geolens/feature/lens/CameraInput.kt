@@ -8,9 +8,15 @@ import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import androidx.camera.core.FocusMeteringAction
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
@@ -30,6 +36,7 @@ class CameraCaptureController(
     private val store: DraftImageStore,
     private val scope: CoroutineScope,
 ) {
+    private var boundCamera: androidx.camera.core.Camera? = null
     private var provider: ProcessCameraProvider? = null
     private var capture: ImageCapture? = null
     private var active = true
@@ -43,7 +50,7 @@ class CameraCaptureController(
                 val preview = Preview.Builder().build().also { it.surfaceProvider = previewView.surfaceProvider }
                 val imageCapture = ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build()
                 cameraProvider.unbindAll()
-                cameraProvider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture)
+                boundCamera = cameraProvider.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture)
                 provider = cameraProvider; capture = imageCapture
             } catch (_: SecurityException) { onError(Failure.DENIED) }
               catch (_: Exception) { onError(Failure.CAMERA_UNAVAILABLE) }
@@ -82,7 +89,15 @@ class CameraCaptureController(
         }
     }
 
+    fun focus(view: PreviewView, tap: Offset) {
+        val camera = boundCamera ?: return
+        val point = view.meteringPointFactory.createPoint(tap.x, tap.y)
+        val action = FocusMeteringAction.Builder(point).build()
+        if (camera.cameraInfo.isFocusMeteringSupported(action)) camera.cameraControl.startFocusAndMetering(action)
+    }
+
     fun release() {
+        boundCamera = null
         active = false; capture = null; provider?.unbindAll(); provider = null
     }
 }
@@ -103,5 +118,26 @@ fun CameraPreview(
         controller.bind(preview, owner, onError)
         onDispose { controller.release() }
     }
-    AndroidView(factory = { preview }, modifier = modifier)
+    var focusAt by remember { mutableStateOf<Offset?>(null) }
+    LaunchedEffect(focusAt) {
+        if (focusAt != null) {
+            kotlinx.coroutines.delay(1250)
+            focusAt = null
+        }
+    }
+    Box(modifier) {
+        AndroidView(factory = { preview }, modifier = Modifier.matchParentSize())
+        Canvas(Modifier.matchParentSize().pointerInput(controller) {
+            detectTapGestures { tap -> controller.focus(preview, tap); focusAt = tap }
+        }) {
+            focusAt?.let { point ->
+                for (x in listOf(-1, 1)) for (y in listOf(-1, 1)) {
+                    val origin = point + Offset(x * 39.dp.toPx(), y * 39.dp.toPx())
+                    val ink = Color(0xFFFFDF6D)
+                    drawLine(ink, origin, origin - Offset(x * 16.dp.toPx(), 0f), 2.dp.toPx())
+                    drawLine(ink, origin, origin - Offset(0f, y * 16.dp.toPx()), 2.dp.toPx())
+                }
+            }
+        }
+    }
 }

@@ -16,7 +16,7 @@ val LocalReducedMotion = staticCompositionLocalOf { false }
 object FieldSpace {
     val compact = 8.dp
     val gap = 16.dp
-    val gutter = 24.dp
+    val gutter = 18.dp
     val section = 32.dp
     val touchTarget = 48.dp
 }
@@ -32,8 +32,8 @@ fun FieldTheme(
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
             shapes = Shapes(
-                small = RoundedCornerShape(8.dp), medium = RoundedCornerShape(12.dp),
-                large = RoundedCornerShape(16.dp), extraLarge = RoundedCornerShape(20.dp),
+                small = RoundedCornerShape(8.dp), medium = RoundedCornerShape(16.dp),
+                large = RoundedCornerShape(22.dp), extraLarge = RoundedCornerShape(28.dp),
             ),
             typography = FieldTypography,
             content = content,

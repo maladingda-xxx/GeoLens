@@ -1,6 +1,8 @@
 package com.example.geolens.feature.profile
 
 import androidx.compose.foundation.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -15,10 +17,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.geolens.domain.observation.ObservationCategory
 import com.example.geolens.domain.RunMode
+import com.example.geolens.domain.preferences.Appearance
 import com.example.geolens.domain.Failure
 import com.example.geolens.feature.explore.Notebook
 import com.example.geolens.feature.explore.NotebookStats
 import com.example.geolens.R
+import androidx.compose.ui.draw.clip
 import com.example.geolens.ui.*
 import com.example.geolens.ui.theme.*
 
@@ -26,28 +30,46 @@ import com.example.geolens.ui.theme.*
 fun ProfileScreen(viewModel: ProfileViewModel, stats: NotebookStats, onMuseum: (Boolean) -> Unit,
     onTasks: () -> Unit, onAchievements: () -> Unit, onSettings: () -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    Page(modifier) {
+    Page(modifier.background(palette.surfaceContainer)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Title("我的", Modifier.weight(1f))
             Link("设置", onSettings, Mark.Settings)
         }
-        PhotoCover(R.drawable.field_pines, 176.dp) {
-            Text("野外手记", style = type.headlineMedium)
-            Text(if (state.configured && state.preferences.mode == RunMode.ONLINE) "在线观察 · 发送前逐次确认"
-                else "本地演示 · 不会联网", style = type.labelLarge)
+        Group {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Box(Modifier.size(52.dp).background(palette.primaryContainer, androidx.compose.foundation.shape.CircleShape),
+                    contentAlignment = Alignment.Center) { Glyph(Mark.Hill, 29.dp, palette.primary) }
+                Column {
+                    Text("野外手记", style = type.titleLarge)
+                    Note(if (state.configured && state.preferences.mode == RunMode.ONLINE) "在线观察 · 发送前逐次确认"
+                        else "本地演示 · 不会联网")
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Notebook(stats, onMuseum, onTasks)
         }
-        Notebook(stats, onMuseum, onTasks)
-        HorizontalDivider()
-        IndexRow(Mark.Book, "自然图鉴", "翻阅保存的照片与问答") { onMuseum(false) }
-        IndexRow(Mark.Task, "探索任务", "挑选下一次观察主题", onTasks)
-        IndexRow(Mark.Medal, "探索足迹", "已达成 ${state.achievements.count { it.achieved }} 项成就", onAchievements)
-        HorizontalDivider()
+        Group {
+            IndexRow(Mark.Book, "自然图鉴", null) { onMuseum(false) }
+            HorizontalDivider()
+            IndexRow(Mark.Task, "探索任务", null, onTasks)
+            HorizontalDivider()
+            IndexRow(Mark.Medal, "探索足迹", "已达成 ${state.achievements.count { it.achieved }} 项成就", onAchievements)
+        }
         Heading("探索兴趣")
-        Note("在本机为你挑选观察任务。")
-        ObservationCategory.entries.filter { it != ObservationCategory.UNKNOWN }.forEach { category ->
-            ToggleRow(category.label, category in state.preferences.interests) { viewModel.toggleInterest(category) }
+        Group {
+            ObservationCategory.entries.filter { it != ObservationCategory.UNKNOWN }.forEachIndexed { index, category ->
+                if (index > 0) HorizontalDivider()
+                ToggleRow(category.label, category in state.preferences.interests) { viewModel.toggleInterest(category) }
+            }
         }
+        Note("在本机为你挑选观察任务。")
     }
+}
+
+@Composable
+private fun Group(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(palette.surface)
+        .padding(horizontal = 16.dp, vertical = 12.dp), content = content)
 }
 
 @Composable
@@ -57,6 +79,24 @@ fun SettingsScreen(viewModel: ProfileViewModel, onBack: () -> Unit, modifier: Mo
     Page(modifier) {
         BackLink(onBack)
         Title("设置")
+        Heading("外观")
+        Row(Modifier.fillMaxWidth().selectableGroup().background(palette.surfaceContainer, MaterialTheme.shapes.medium)
+            .padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Appearance.entries.forEach { option ->
+                val selected = option == state.preferences.appearance
+                val label = when (option) {
+                    Appearance.LIGHT -> "浅色"
+                    Appearance.DARK -> "深色"
+                    Appearance.SYSTEM -> "跟随系统"
+                }
+                Box(Modifier.weight(1f).clip(MaterialTheme.shapes.medium)
+                    .background(if (selected) palette.surface else androidx.compose.ui.graphics.Color.Transparent)
+                    .selectable(selected, role = Role.RadioButton) { viewModel.setAppearance(option) }
+                    .heightIn(min = FieldSpace.touchTarget), contentAlignment = Alignment.Center) {
+                    Text(label, style = type.labelLarge, color = if (selected) palette.primary else palette.onSurface)
+                }
+            }
+        }
         ToggleRow("减少动态效果", state.preferences.reduceMotion, onChange = viewModel::setReduceMotion)
         HorizontalDivider()
         Heading("自然识别")

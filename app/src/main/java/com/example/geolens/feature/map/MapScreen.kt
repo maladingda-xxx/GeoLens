@@ -1,6 +1,13 @@
 package com.example.geolens.feature.map
 
 import android.Manifest
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.shape.CircleShape
+import com.example.geolens.feature.museum.MuseumViewModel
+import com.example.geolens.domain.track.TrackSegment
+import kotlin.math.*
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
@@ -16,10 +23,9 @@ import com.example.geolens.domain.Failure
 import com.example.geolens.domain.RecordId
 import com.example.geolens.ui.*
 import com.example.geolens.ui.theme.*
-import kotlinx.coroutines.launch
 
 @Composable
-fun MapScreen(viewModel: MapViewModel, onDiscovery: (RecordId) -> Unit, modifier: Modifier = Modifier) {
+fun MapScreen(viewModel: MapViewModel, onDiscovery: (RecordId) -> Unit, modifier: Modifier, dock: Dp, museum: MuseumViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val permissions = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -30,56 +36,82 @@ fun MapScreen(viewModel: MapViewModel, onDiscovery: (RecordId) -> Unit, modifier
         if (it.values.any { granted -> granted }) viewModel.locateOnce() else viewModel.reportDenied()
     }
     val idle = state.phase == RecordingPhase.IDLE
-    val scroll = rememberScrollState()
-    Column(modifier.verticalScroll(scroll).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Title("探索地图")
-        Kicker("本地示意图 · 请勿用于导航")
-        FieldMapCanvas(state, onDiscovery)
-        Note("双指缩放，拖动平移。轻点标记可回看发现。")
-        state.message?.let { Notice(it) }
-        state.error?.let { Notice(it.fieldMessage, true) }
-        if (state.error == Failure.DENIED) PermissionSettings()
-        if (state.error == Failure.LOCATION_DISABLED) {
-            val context = androidx.compose.ui.platform.LocalContext.current
-            Link("打开定位设置", {
-                context.startActivity(android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS))
-            }, Mark.Settings)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Action(if (state.locating) "定位中…" else "定位一次", { readLocation.launch(permissions) },
-                Modifier.weight(1f), Mark.Pin, secondary = true, enabled = !state.locating)
-            when (state.phase) {
-                RecordingPhase.IDLE -> Action("记录步行", { permission.launch(permissions) }, Modifier.weight(1f), Mark.Trail)
-                RecordingPhase.RECORDING -> Action("暂停记录", viewModel::pause, Modifier.weight(1f))
-                RecordingPhase.PAUSED -> Action("继续记录", viewModel::resume, Modifier.weight(1f))
+    BoxWithConstraints(modifier) {
+        val available = maxHeight - dock
+        val middle = (190.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)).coerceAtMost(available * .54f)
+        FieldMapCanvas(state, onDiscovery, museum, Modifier.fillMaxSize().padding(bottom = (dock + middle - 32.dp).coerceAtLeast(0.dp)))
+        Row(Modifier.statusBarsPadding().padding(horizontal = gutter, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Title("地图")
+                Note("本地示意图 · 请勿用于导航", color = palette.onSurface)
+            }
+            Surface(shape = CircleShape, shadowElevation = 4.dp, color = palette.surface.copy(.94f)) {
+                IconButton({ readLocation.launch(permissions) }, enabled = !state.locating,
+                    modifier = Modifier.semantics { contentDescription = if (state.locating) "定位中" else "定位一次" }) {
+                    Glyph(Mark.Locate, 23.dp, palette.onSurface, filled = true)
+                }
             }
         }
-        if (!idle) Action("停止并保存", viewModel::stop, secondary = true)
-        Note("步行记录需要精确位置。只有在你开启后才会采集，离开应用自动暂停。")
-        HorizontalDivider()
-        Heading("沿途发现")
-        if (state.discoveries.isEmpty()) Note("保存到图鉴时，可以选择附上当前位置。")
-        state.discoveries.forEach { discovery ->
-            discovery.location?.let {
-                val label = if (it.kind == LocationKind.REAL_APPROXIMATE) "近似位置" else "已保存地点"
-                IndexRow(Mark.Pin, discovery.analysis.title,
-                    "${discovery.source.fieldLabel} · $label · 约 ${it.accuracyMeters.toInt()} m") { onDiscovery(discovery.id) }
-            }
-        }
-        Heading("步行路线")
-        val history = state.tracks.filter { it.id != state.recordingId }
-        if (history.isEmpty()) Note("记录一次步行，就能在这里回看路线。")
-        val scope = rememberCoroutineScope()
-        history.forEach { track ->
-            HorizontalDivider()
-            Text(track.displayName(), style = type.titleMedium)
-            Note(if (track.hasValidRoute) "共 ${track.validSegments.size} 段" else "有效位置点不足")
-            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                if (idle) Link("回看", {
-                    viewModel.selectTrack(track)
-                    scope.launch { scroll.scrollTo(0) }
-                }, Mark.Trail)
-                Link("删除", { viewModel.requestDelete(track.id) }, Mark.Trash, palette.error)
+        val panelKey = Triple(state.selectedTrackId, state.recordingId, state.error)
+        key(panelKey) {
+            FieldPanel(82.dp, middle, available - WindowInsets.statusBars.asPaddingValues().calculateTopPadding() - 14.dp, dock,
+                initial = if (state.error != null) 2 else 1) {
+                Text(if (idle) "步行路线" else if (state.phase == RecordingPhase.PAUSED) "路线已暂停" else "正在记录",
+                    style = type.headlineSmall)
+                if (state.points.isNotEmpty()) {
+                    val stats = remember(state.segments) { routeSummary(state.segments) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        Text(java.lang.String.format(java.util.Locale.CHINA, "%.2f km", stats.first / 1000), style = type.headlineMedium)
+                        Text("${stats.second / 60} 分钟", style = type.headlineMedium)
+                    }
+                } else Note("需要精确位置，仅在前台记录。")
+                if (idle) state.message?.let { Notice(it) }
+                state.error?.let { Notice(it.fieldMessage, true) }
+                if (state.error == Failure.DENIED) PermissionSettings()
+                if (state.error == Failure.LOCATION_DISABLED) {
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    Link("打开定位设置", {
+                        context.startActivity(android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                    }, Mark.Settings)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    when (state.phase) {
+                        RecordingPhase.IDLE -> Action("记录步行", { permission.launch(permissions) }, Modifier.weight(1f), Mark.Trail)
+                        RecordingPhase.RECORDING -> Action("暂停记录", viewModel::pause, Modifier.weight(1f))
+                        RecordingPhase.PAUSED -> Action("继续记录", viewModel::resume, Modifier.weight(1f))
+                    }
+                }
+                if (!idle) {
+                    Action("停止并保存", viewModel::stop, secondary = true)
+                    state.message?.let { Notice(it) }
+                }
+                Note("双指缩放，拖动平移。步行记录在离开应用时自动暂停。", Modifier.padding(top = 22.dp))
+                HorizontalDivider()
+                Heading("沿途发现")
+                if (state.discoveries.isEmpty()) Note("保存到图鉴时，可以选择附上当前位置。")
+                state.discoveries.forEach { discovery ->
+                    discovery.location?.let {
+                        val label = if (it.kind == LocationKind.REAL_APPROXIMATE) "近似位置" else "已保存地点"
+                        IndexRow(Mark.Pin, discovery.analysis.title,
+                            "${discovery.source.fieldLabel} · $label · 约 ${it.accuracyMeters.toInt()} m") { onDiscovery(discovery.id) }
+                    }
+                }
+                Heading("历史路线")
+                val history = state.tracks.filter { it.id != state.recordingId }
+                if (history.isEmpty()) Note("记录一次步行，就能在这里回看路线。")
+
+                history.forEach { track ->
+                    HorizontalDivider()
+                    Text(track.displayName(), style = type.titleMedium)
+                    Note(if (track.hasValidRoute) "共 ${track.validSegments.size} 段" else "有效位置点不足")
+                    Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                        if (idle) Link("回看", {
+                            viewModel.selectTrack(track)
+                        }, Mark.Trail)
+                        Link("删除", { viewModel.requestDelete(track.id) }, Mark.Trash, palette.error)
+                    }
+                }
             }
         }
     }
@@ -87,4 +119,22 @@ fun MapScreen(viewModel: MapViewModel, onDiscovery: (RecordId) -> Unit, modifier
         ConfirmSheet("删除这条路线？", "路线与轨迹点会永久删除，独立保存的发现会保留。", "确认删除", "保留",
             { viewModel.deleteTrack(id) }, viewModel::cancelDelete, destructive = true)
     }
+}
+
+// Sum only consecutive fixes within a segment, excluding pauses and gaps.
+internal fun routeSummary(segments: List<TrackSegment>): Pair<Double, Long> {
+    var metres = 0.0
+    var nanos = 0L
+    for (segment in segments) {
+        val points = segment.points
+        for (i in 1 until points.size) {
+            val a = points[i - 1]
+            val b = points[i]
+            val dy = Math.toRadians(b.latitude - a.latitude)
+            val dx = Math.toRadians((b.longitude - a.longitude + 540) % 360 - 180)
+            metres += 6371008.8 * hypot(dx * cos(Math.toRadians(a.latitude)), dy)
+            nanos += (b.elapsedNanos - a.elapsedNanos).coerceAtLeast(0L)
+        }
+    }
+    return metres to nanos / 1_000_000_000L
 }

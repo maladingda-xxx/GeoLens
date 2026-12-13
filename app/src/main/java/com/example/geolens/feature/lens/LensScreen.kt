@@ -30,6 +30,7 @@ fun LensScreen(
     graph: AppGraph, viewModel: LensViewModel,
     onTimeline: (ObservationSession) -> Unit, onSave: (ObservationSession) -> Unit,
     modifier: Modifier = Modifier, missionId: RecordId? = null, onBack: (() -> Unit)? = null,
+    onClose: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -60,60 +61,68 @@ fun LensScreen(
     val mock = session?.let { it.mode == RunMode.DEMO } ?:
         (graph.gateway.currentMode() != RunMode.ONLINE || graph.gateway.configuredReceiver() == null)
     key(report, session?.id) {
-        BoxWithConstraints(modifier) {
-            val frameHeight = (maxHeight * .61f).coerceIn(280.dp, 560.dp)
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-                Column(Modifier.padding(horizontal = gutter)) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (onBack != null) BackLink(onBack)
-                        Text(if (report) "观察手记" else if (missionId != null) "任务镜头" else "自然镜头",
-                            Modifier.weight(1f), style = type.headlineSmall)
-                        if (report) Link("重新观察", { rechoose = true }, Mark.Camera)
-                        else SourceBadge(if (mock) Source.MOCK else Source.ONLINE)
-                    }
-                    state.message?.let { Notice(it) }
-                    state.error?.let { error ->
-                        Notice(error.fieldMessage, true)
-                        when (error) {
-                            Failure.DENIED -> PermissionSettings()
-                            Failure.CAMERA_UNAVAILABLE -> Link("重试相机", { attempt++; viewModel.clearMessage() })
-                            else -> if (session != null) Link("重试", viewModel::retry)
-                        }
+        BoxWithConstraints(modifier.background(ViewfinderInk)) {
+            val maxPanel = (maxHeight - WindowInsets.statusBars.asPaddingValues().calculateTopPadding()).coerceAtLeast(1.dp)
+            val status: @Composable () -> Unit = {
+                state.message?.let { Notice(it) }
+                state.error?.let { error ->
+                    Notice(error.fieldMessage, true)
+                    when (error) {
+                        Failure.DENIED -> PermissionSettings()
+                        Failure.CAMERA_UNAVAILABLE -> Link("重试相机", { attempt++; viewModel.clearMessage() })
+                        else -> if (session != null) Link("重试", viewModel::retry)
                     }
                 }
-                if (report) {
+            }
+            if (report) {
+                FieldPanel(112.dp, maxHeight * .58f, maxHeight, backdrop = { frame ->
+                    FieldImage(state.previewFile, "观察照片", frame,
+                        scale = androidx.compose.ui.layout.ContentScale.Fit)
+                }) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        if (onBack != null) BackLink(onBack)
+                        Text("观察手记", Modifier.weight(1f), style = type.titleLarge)
+                        Link("重新观察", { rechoose = true }, Mark.Camera)
+                    }
+                    status()
                     ObservationPane(state, viewModel::updateQuestion, viewModel::ask, { viewModel.cancelOperation() },
                         { session?.let(onTimeline) }, { session?.let(onSave) })
-                } else {
-                    LensCapturePane(state, frameHeight, mock, capturing,
-                        cameraPreview = {
-                            if (cameraAllowed) CameraPreview(controller, Modifier.matchParentSize(), viewModel::reportInputFailure)
-                            else Column(Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Glyph(Mark.Focus, 48.dp, PaleAmber)
-                                Text("把自然装进取景框", style = type.titleLarge, color = Paper)
-                                Note("仅在取景时使用相机。也可以从相册选取，或先试试本地样例。", color = Paper)
-                                Action("开启相机", { permission.launch(Manifest.permission.CAMERA) },
-                                    Modifier, color = Paper, ink = Forest, expand = false)
-                            }
-                        },
-                        onShutter = {
-                            if (!cameraAllowed) permission.launch(Manifest.permission.CAMERA)
-                            else {
-                                capturing = true
-                                if (!reduced) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                controller.capture(onResult = { result ->
-                                    capturing = false
-                                    when (result) {
-                                        is Outcome.Success -> viewModel.cameraCaptured(result.value)
-                                        is Outcome.Error -> viewModel.reportInputFailure(result.reason)
-                                    }
-                                }, onError = { capturing = false; viewModel.reportInputFailure(it) })
-                            }
-                        }, onImport = pickPhoto, onSample = { showSamples = true },
-                        onConfirm = viewModel::startAnalysis, onRechoose = viewModel::reset,
-                        onCancel = { viewModel.cancelOperation() })
                 }
+            } else {
+                LensCapturePane(state, maxPanel, mock, capturing, onClose = onBack ?: onClose,
+                    mission = missionId != null, status = status,
+                    cameraPreview = {
+                        if (cameraAllowed) CameraPreview(controller, Modifier.matchParentSize(), viewModel::reportInputFailure)
+                        else {
+                            GuideImage(GuidePhoto.FERN, Modifier.matchParentSize(), alpha = .55f)
+                            Column(Modifier.align(Alignment.Center).fillMaxWidth().fillMaxHeight(.48f)
+                                .verticalScroll(rememberScrollState()).padding(horizontal = 32.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
+                                Glyph(Mark.Focus, 42.dp, Color.White)
+                                Text("自然镜头", style = type.headlineMedium, color = Paper)
+                                Note("仅在取景时使用相机，也可以选择相册或样例。", color = Paper)
+                                Action("开启相机", { permission.launch(Manifest.permission.CAMERA) },
+                                    color = Paper, ink = Night, expand = false)
+                            }
+                        }
+                    },
+                    onShutter = {
+                        if (!cameraAllowed) permission.launch(Manifest.permission.CAMERA)
+                        else {
+                            capturing = true
+                            if (!reduced) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            controller.capture(onResult = { result ->
+                                capturing = false
+                                when (result) {
+                                    is Outcome.Success -> viewModel.cameraCaptured(result.value)
+                                    is Outcome.Error -> viewModel.reportInputFailure(result.reason)
+                                }
+                            }, onError = { capturing = false; viewModel.reportInputFailure(it) })
+                        }
+                    }, onImport = pickPhoto, onSample = { showSamples = true },
+                    onConfirm = viewModel::startAnalysis, onRechoose = viewModel::reset,
+                    onCancel = { viewModel.cancelOperation() })
             }
         }
     }

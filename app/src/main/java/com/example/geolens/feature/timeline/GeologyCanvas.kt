@@ -31,7 +31,7 @@ fun GeologyCanvas(evolution: Evolution, position: Float, modifier: Modifier = Mo
     val next = evolution.stages.getOrNull(stageIndex + 1)
     val fraction = if (reduced || next == null) 0f else safePosition - stageIndex
     val summary = "地质剖面：${stage.name}。${stage.reconstruction ?: "本阶段展示已审阅的通用事实。"}"
-    Canvas(modifier.fillMaxWidth().height(216.dp).semantics { contentDescription = summary }) {
+    Canvas(modifier.fillMaxWidth().height(264.dp).semantics { contentDescription = summary }) {
         drawRect(Color(0xFFDBC9A7))
         drawRect(Color(0xFFC9D5C7), size = size.copy(height = size.height * .42f))
         drawCircle(Color(0xFFFFE6B4), size.height * .09f, Offset(size.width * .74f, size.height * .19f))

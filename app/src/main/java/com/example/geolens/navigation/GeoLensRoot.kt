@@ -1,6 +1,12 @@
 package com.example.geolens.navigation
 
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalView
+import androidx.activity.compose.LocalActivity
+import androidx.core.view.WindowCompat
+import kotlinx.coroutines.CancellationException
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
@@ -8,10 +14,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.listSaver
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -25,6 +33,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.geolens.AppGraph
+import com.example.geolens.domain.preferences.Appearance
 import com.example.geolens.domain.Failure
 import com.example.geolens.domain.observation.ObservationSession
 import com.example.geolens.domain.Outcome
@@ -34,10 +43,12 @@ import com.example.geolens.feature.explore.ExploreViewModel
 import com.example.geolens.feature.lens.LensScreen
 import com.example.geolens.feature.lens.LensViewModel
 import com.example.geolens.feature.lens.StoreLensImageInput
+import com.example.geolens.feature.map.RecordingPhase
 import com.example.geolens.feature.map.MapScreen
 import com.example.geolens.feature.map.MapViewModel
 import com.example.geolens.feature.museum.DiscoveryDetailScreen
 import com.example.geolens.feature.museum.MuseumScreen
+import com.example.geolens.feature.museum.GalleryTransition
 import com.example.geolens.feature.museum.MuseumViewModel
 import com.example.geolens.feature.museum.SaveDiscoverySheet
 import com.example.geolens.feature.profile.*
@@ -92,9 +103,18 @@ fun GeoLensRoot(graph: AppGraph, modifier: Modifier = Modifier) {
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
-    BackHandler(enabled = nav.canGoBack) { nav = nav.back() }
+    var returnTab by rememberSaveable { mutableStateOf(Tab.EXPLORE) }
+    fun selectTab(tab: Tab) {
+        if (tab == Tab.LENS && nav.selectedTab != Tab.LENS) returnTab = nav.selectedTab
+        nav = nav.select(tab)
+    }
 
-    FieldTheme(reduceMotion = profile.preferences.reduceMotion) {
+    val dark = when (profile.preferences.appearance) {
+        Appearance.LIGHT -> false
+        Appearance.DARK -> true
+        Appearance.SYSTEM -> isSystemInDarkTheme()
+    }
+    FieldTheme(darkTheme = dark, reduceMotion = profile.preferences.reduceMotion) {
         val pages = rememberSaveableStateHolder()
         val reduced = LocalReducedMotion.current
         val haptic = LocalHapticFeedback.current
@@ -113,7 +133,7 @@ fun GeoLensRoot(graph: AppGraph, modifier: Modifier = Modifier) {
         }
         val achievements = { nav = nav.open(Route.Achievements) }
         val back = { nav = nav.back() }
-        val openLens: () -> Unit = { nav = nav.select(Tab.LENS) }
+        val openLens: () -> Unit = { selectTab(Tab.LENS) }
         val active = nav.active
         val missionId = (active as? Route.LensForMission)?.missionId
         val holderKeys = nav.encode()
@@ -122,29 +142,91 @@ fun GeoLensRoot(graph: AppGraph, modifier: Modifier = Modifier) {
                 if (active !is Route.Root && active.encode() !in nav.encode()) pages.removeState(active.encode())
             }
         }
+        val root = (active as? Route.Root)?.tab
+        val camera = (root == Tab.LENS || active is Route.LensForMission) && lensState.session?.analysis == null
+        val hideBar = camera && mapState.phase == RecordingPhase.IDLE
+        val immersive = camera || root == Tab.EXPLORE || root == Tab.MAP
+        val leaveCamera = { selectTab(returnTab) }
+        val drag = remember(active) { Animatable(0f) }
+        PredictiveBackHandler(enabled = nav.canGoBack || (camera && root == Tab.LENS)) { events ->
+            try {
+                events.collect { if (!reduced) drag.snapTo(it.progress) }
+                if (nav.canGoBack) back() else leaveCamera()
+            } catch (cancel: CancellationException) {
+                scope.launch { drag.animateTo(0f, spring(.9f, 650f)) }
+                throw cancel
+            }
+        }
+        val view = LocalView.current
+        val window = LocalActivity.current?.window
+        val lightStatus = !dark && !camera && root != Tab.EXPLORE
+        SideEffect {
+            window?.let {
+                WindowCompat.getInsetsController(it, view).apply {
+                    isAppearanceLightStatusBars = lightStatus
+                    isAppearanceLightNavigationBars = !dark && !camera
+                }
+            }
+        }
+        // Record only the page. The dock sits in a separate Scaffold slot, outside its own backdrop.
+        val backdrop = if (root == Tab.EXPLORE && android.os.Build.VERSION.SDK_INT >= 31 &&
+            view.isHardwareAccelerated) rememberGraphicsLayer() else null
+        val page = if (backdrop == null) Modifier else Modifier.drawWithContent {
+            backdrop.record { this@drawWithContent.drawContent() }
+            drawLayer(backdrop)
+        }
         Scaffold(
             modifier = modifier.fillMaxSize().imePadding(),
             bottomBar = {
-                GeoLensBottomBar(nav.selectedTab, mapState.phase,
-                    onSelect = { nav = nav.select(it) }, onStopRecording = mapVm::stop)
+                if (!hideBar) GeoLensBottomBar(nav.selectedTab, mapState.phase, backdrop,
+                    onSelect = ::selectTab, onStopRecording = mapVm::stop)
             },
         ) { padding ->
-            val alpha = remember(active, reduced) { Animatable(if (reduced) 1f else .5f) }
-            LaunchedEffect(active, reduced) { if (!reduced) alpha.animateTo(1f, tween(170)) }
-            Box(Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize(),
+            val motion = remember(active, reduced) { Animatable(if (reduced) 1f else 0f) }
+            LaunchedEffect(motion) {
+                if (!reduced) motion.animateTo(1f, if (root == null || camera) spring(.92f, 490f) else tween(155))
+            }
+            val inset = padding.calculateBottomPadding()
+            val underDock = root == Tab.EXPLORE || root == Tab.MAP
+            Box(page.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                .padding(top = if (immersive) 0.dp else padding.calculateTopPadding(),
+                    bottom = if (underDock || hideBar) 0.dp else inset).fillMaxSize(),
                 contentAlignment = Alignment.TopCenter) {
-                pages.SaveableStateProvider(holderKeys.last()) {
-                    val contentModifier = Modifier.widthIn(max = 680.dp).fillMaxSize().graphicsLayer { this.alpha = alpha.value }
+                if (nav.selectedTab == Tab.MUSEUM && (root == Tab.MUSEUM || active is Route.Discovery)) {
+                    val frame = Modifier.widthIn(max = 680.dp).fillMaxSize().graphicsLayer {
+                        translationX = size.width * .3f * drag.value
+                    }
+                    GalleryTransition((active as? Route.Discovery)?.id, grid = {
+                        pages.SaveableStateProvider(Route.Root(Tab.MUSEUM).encode()) {
+                            MuseumScreen(museumVm, onOpen = { nav = nav.open(Route.Discovery(it)) },
+                                onLens = openLens, modifier = frame)
+                        }
+                    }, detail = { id ->
+                        pages.SaveableStateProvider(Route.Discovery(id).encode()) {
+                            DiscoveryDetailScreen(museumVm, id, onBack = { if (nav.active == Route.Discovery(id)) back() },
+                                onTimeline = { nav = nav.open(Route.SavedTimeline(id)) },
+                                onMap = { selectTab(Tab.MAP) }, modifier = frame)
+                        }
+                    })
+                } else pages.SaveableStateProvider(holderKeys.last()) {
+                    val contentModifier = Modifier.widthIn(max = 680.dp).fillMaxSize().graphicsLayer {
+                        val remaining = 1f - motion.value
+                        alpha = 1f - .28f * remaining
+                        translationX = size.width * (if (root == null && !camera) .13f * remaining else 0f) +
+                            (if (camera) 0f else size.width * .3f * drag.value)
+                        translationY = if (camera) size.height * (.12f * remaining + .42f * drag.value) else 0f
+                    }
                     when (val route = active) {
                         is Route.Root -> when (route.tab) {
                             Tab.EXPLORE -> ExploreScreen(exploreVm, openLens, museum, tasks,
-                                { nav = nav.open(Route.SampleTimeline(it)) }, achievements, contentModifier)
-                            Tab.MAP -> MapScreen(mapVm, onDiscovery = { nav = nav.open(Route.MapDiscovery(it)) }, modifier = contentModifier)
+                                { nav = nav.open(Route.SampleTimeline(it)) }, achievements, contentModifier,
+                                inset, museumVm) { nav = nav.open(Route.Discovery(it)) }
+                            Tab.MAP -> MapScreen(mapVm, onDiscovery = { nav = nav.open(Route.MapDiscovery(it)) },
+                                modifier = contentModifier, dock = inset, museum = museumVm)
                             Tab.LENS -> LensScreen(graph, lensVm,
                                 onTimeline = { nav = nav.open(Route.SessionTimeline(it.id)) },
-                                onSave = { saveSession = it }, modifier = contentModifier)
-                            Tab.MUSEUM -> MuseumScreen(museumVm, onOpen = { nav = nav.open(Route.Discovery(it)) },
-                                onLens = openLens, modifier = contentModifier)
+                                onSave = { saveSession = it }, modifier = contentModifier, onClose = leaveCamera)
+                            Tab.MUSEUM -> Unit // Handled by GalleryTransition above.
                             Tab.PROFILE -> ProfileScreen(profileVm, explore.stats(), museum, tasks, achievements,
                                 { nav = nav.open(Route.Settings) }, contentModifier)
                         }

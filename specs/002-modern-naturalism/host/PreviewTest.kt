@@ -35,7 +35,7 @@ class PreviewTest {
     }
     @Test @Config(fontScale=1.6f, qualifiers="zh-rCN-w320dp-h680dp-normal-port-xhdpi")
     fun largeText() {
-        waitText("完成任务")
+        waitText("开始探索")
         shot("screen-scaled")
         click("开始探索",true)
         shot("screen-bigfont")
@@ -62,6 +62,7 @@ class PreviewTest {
         waitText("输入不符合要求，请检查后重试。")
         click("镜头")
         waitText("MOCK / 演示")
+        rule.onNodeWithContentDescription("关闭镜头").performClick()
         click("图鉴")
         click("只看收藏")
         waitText("清除筛选")
@@ -69,8 +70,27 @@ class PreviewTest {
         waitText("第一篇手记")
     }
 
+    @Test fun panelAndCameraReturn() {
+        click("地图")
+        rule.onNodeWithContentDescription("展开面板").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("历史路线").assertIsDisplayed()
+        rule.onNodeWithContentDescription("收起面板").performTouchInput {
+            swipe(center, center.copy(y = center.y + 800f), 350)
+        }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("展开面板").assertIsDisplayed()
+        click("镜头")
+        rule.onNodeWithContentDescription("关闭镜头").performClick()
+        rule.onNodeWithText("步行路线").assertExists()
+    }
+
     @Test fun mission() {
-        click("探索任务",true)
+        waitText("开始探索")
+        // Scroll the page past the floating dock, then use the actual hit target.
+        rule.onRoot().performTouchInput { swipeUp() }
+        rule.waitForIdle()
+        rule.onNodeWithText("探索任务").performTouchInput { click() }
         waitText("接受任务")
         click("接受任务",true)
         waitText("任务镜头")
@@ -94,8 +114,40 @@ class PreviewTest {
         waitText("进行中")
     }
 
+    @Test @Config(qualifiers="zh-rCN-w612dp-h1088dp-normal-port-night-mdpi")
+    fun wideWithOneRecord() {
+        waitText("开始探索")
+        click("蕨类")
+        waitText("蕨类 · 观察示例")
+        click("打开镜头", true)
+        click("样例", true)
+        click("岩石")
+        waitText("查看演示")
+        click("查看演示", true)
+        waitText("保存到图鉴")
+        click("保存到图鉴", true)
+        click("确认保存")
+        waitText("加入收藏")
+        click("探索")
+        waitText("MOCK / 演示")
+        rule.onAllNodesWithText("示例").assertCountEquals(2)
+        shot("screen-wide")
+        click("我的")
+        click("设置")
+        rule.onNodeWithText("浅色").assertIsSelected()
+        click("深色", true)
+        rule.onNodeWithText("深色").assertIsSelected()
+        Assert.assertEquals(com.example.geolens.domain.preferences.Appearance.DARK,
+            com.example.geolens.data.preferences.PreferencesStore(rule.activity).read().appearance)
+        click("探索")
+        waitText("MOCK / 演示")
+        shot("screen-widedark")
+        click("MOCK / 演示")
+        waitText("加入收藏")
+    }
+
     @Test fun screens() {
-        waitText("完成任务")
+        waitText("开始探索")
         shot("screen-home")
         click("河谷", true)
         shot("screen-timeline")
@@ -145,6 +197,14 @@ class PreviewTest {
         shot("screen-collection")
         rule.onNodeWithText("MOCK / 演示").performClick()
         waitText("观察问答")
+        rule.onNodeWithText("返回").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("MOCK / 演示").performTouchInput { longClick() }
+        rule.onNodeWithText("分享观察摘要").assertExists()
+        rule.onNodeWithText("删除发现").performClick()
+        click("保留")
+        click("MOCK / 演示")
+        waitText("观察问答")
         waitText("如何观察？")
         waitText("还要补拍什么？")
         click("重看地球时光机 · 4 个阶段", true)
@@ -160,7 +220,12 @@ class PreviewTest {
 
     @Test @Config(qualifiers="zh-rCN-w320dp-h640dp-normal-port-night-xhdpi")
     fun compact() {
-        waitText("完成任务")
+        click("我的")
+        click("设置")
+        click("跟随系统", true)
+        rule.onNodeWithText("跟随系统").assertIsSelected()
+        click("探索")
+        waitText("开始探索")
         shot("screen-small")
         click("开始探索")
         shot("screen-darklens")

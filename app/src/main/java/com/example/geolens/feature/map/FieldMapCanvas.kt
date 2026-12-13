@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.IntOffset
+import com.example.geolens.R
+import com.example.geolens.feature.museum.Specimen
+import com.example.geolens.feature.museum.MuseumViewModel
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -27,7 +31,7 @@ internal class MapProjection(private val lat: Double, private val lon: Double, v
 }
 
 @Composable
-fun FieldMapCanvas(state: MapUiState, onDiscovery: (RecordId) -> Unit) {
+fun FieldMapCanvas(state: MapUiState, onDiscovery: (RecordId) -> Unit, museum: MuseumViewModel, modifier: Modifier) {
     val fix = state.current?.coordinates
     val first = state.points.firstOrNull()
     val place = state.discoveries.firstOrNull()?.location
@@ -53,9 +57,14 @@ fun FieldMapCanvas(state: MapUiState, onDiscovery: (RecordId) -> Unit) {
     val distance = meters * factor
     val route = palette.primary
     val marker = palette.tertiary
-    val bg = palette.surfaceContainer
+    val empty = fix == null && first == null && locations.isEmpty()
+    val bg = if (palette.surface == Night) Color(0xFF162625) else Color(0xFFE8F1E8)
     val summary = "本地示意图，${state.points.size} 个轨迹点，${locations.size} 处发现"
-    Box(Modifier.fillMaxWidth().height(316.dp).clip(MaterialTheme.shapes.medium).background(bg)
+    Box(Modifier.fillMaxSize().background(bg)) {
+        if (empty) FieldArt(R.drawable.field_terrain, null, Modifier.matchParentSize(),
+            alpha = if (palette.surface == Night) .14f else .92f)
+    }
+    Box(modifier.clip(androidx.compose.ui.graphics.RectangleShape)
         .pointerInput(Unit) { detectTransformGestures { _, shift, scale, _ ->
             zoom = (zoom * scale).coerceIn(.5f, 16f)
             pan += shift
@@ -73,17 +82,7 @@ fun FieldMapCanvas(state: MapUiState, onDiscovery: (RecordId) -> Unit) {
         Canvas(Modifier.matchParentSize()) {
             val origin = center + pan
             fun project(a: Double, b: Double) = origin + Offset(projection.east(b), -projection.north(a))
-            // Decorative contours are confined to the empty state. They never underlay measured data.
-            if (fix == null && first == null && locations.isEmpty()) {
-                for (i in 0..8) {
-                    val contour = androidx.compose.ui.graphics.Path()
-                    val d = i * 13.dp.toPx()
-                    contour.moveTo(size.width * .48f + d, 0f)
-                    contour.cubicTo(size.width * .54f + d, size.height * .30f,
-                        size.width * .79f + d, size.height * .12f, size.width + d, size.height * .56f)
-                    drawPath(contour, route.copy(alpha = .11f), style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
-                }
-            }
+            if (empty) return@Canvas
             val grid = route.copy(alpha = .12f)
             val cell = distance * projection.scale
             var x = origin.x % cell
@@ -114,23 +113,28 @@ fun FieldMapCanvas(state: MapUiState, onDiscovery: (RecordId) -> Unit) {
                 val at = project(it.latitude, it.longitude)
                 drawCircle(route.copy(alpha = .2f), 18.dp.toPx(), at)
                 drawCircle(bg, 9.dp.toPx(), at)
-                drawCircle(route, 6.dp.toPx(), at)
+                drawCircle(Color(0xFF167FFF), 6.dp.toPx(), at)
             }
         }
-        Text("↑ 北", Modifier.padding(16.dp).background(bg), color = route, style = type.labelLarge)
-        if (fix == null && first == null && locations.isEmpty()) {
-            Column(Modifier.align(Alignment.Center).background(bg).padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally) {
-                Glyph(Mark.Pin, 32.dp, route)
-                Text("还没有地点", style = type.titleMedium)
-                Note("定位一次，或保存带地点的发现")
+        if (empty) return@Box
+        state.discoveries.take(24).forEach { discovery ->
+            val point = discovery.location ?: return@forEach
+            key(discovery.id) {
+                Box(Modifier.align(Alignment.Center).offset {
+                    IntOffset((pan.x + projection.east(point.longitude)).roundToInt(),
+                        (pan.y - projection.north(point.latitude) - 29.dp.toPx()).roundToInt())
+                }.size(48.dp).clip(MaterialTheme.shapes.medium).background(palette.surface)
+                    .clickable { onDiscovery(discovery.id) }.padding(3.dp)) {
+                    Specimen(discovery, museum, Modifier.fillMaxSize().clip(MaterialTheme.shapes.small), 160)
+                }
             }
         }
-        Column(Modifier.align(Alignment.BottomStart).padding(12.dp).background(bg)) {
+        Column(Modifier.align(Alignment.BottomStart).padding(start = 16.dp, bottom = 52.dp).background(bg)) {
+            Text("↑ 北", style = type.labelSmall)
             Text(if (distance >= 1000) "约 ${distance / 1000} km" else "约 $distance m", style = type.labelSmall)
             Box(Modifier.size((cellWidth(distance, projection, density)).dp, 2.dp).background(route))
         }
-        Box(Modifier.align(Alignment.BottomEnd).padding(8.dp).background(palette.surface, MaterialTheme.shapes.small)) {
+        Box(Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 42.dp).background(palette.surface, MaterialTheme.shapes.small)) {
             Link("复位", { zoom = 1f; pan = Offset.Zero }, Mark.Focus)
         }
     }
