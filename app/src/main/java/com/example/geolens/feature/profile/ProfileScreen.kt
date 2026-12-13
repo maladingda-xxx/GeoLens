@@ -2,16 +2,20 @@ package com.example.geolens.feature.profile
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.geolens.domain.observation.ObservationCategory
 import com.example.geolens.domain.RunMode
+import com.example.geolens.domain.Failure
 import com.example.geolens.feature.explore.Notebook
 import com.example.geolens.feature.explore.NotebookStats
 import com.example.geolens.R
@@ -57,29 +61,64 @@ fun SettingsScreen(viewModel: ProfileViewModel, onBack: () -> Unit, modifier: Mo
         HorizontalDivider()
         Heading("自然识别")
         ToggleRow("使用在线服务", online) { viewModel.setMode(if (it) RunMode.ONLINE else RunMode.DEMO) }
-        Note(when {
-            !online -> "当前为本地演示，不会联网。"
-            !state.configured -> "请先保存有效的服务地址。在此之前只提供本地演示。"
-            else -> "每次发送前都会显示接收方与内容，由你决定是否发送。"
-        })
-        Heading("在线连接")
-        Note("只使用你信任的 HTTPS 网关。保存时仅检查地址格式，不会尝试连接或上传图片。长期密钥请留在服务端。")
-        OutlinedTextField(state.gatewayName, { viewModel.updateGatewayFields(it, state.gatewayUrl) },
-            Modifier.fillMaxWidth(), label = { Text("服务名称（选填）") }, singleLine = true)
-        OutlinedTextField(state.gatewayUrl, { viewModel.updateGatewayFields(state.gatewayName, it) },
-            Modifier.fillMaxWidth(), label = { Text("HTTPS 服务地址") }, singleLine = true)
-        Action("保存连接", viewModel::saveGateway)
-        state.message?.let { Notice(it, mark = Mark.Check) }
-        state.error?.let { Notice(it.fieldMessage, true) }
-        OutlinedTextField(state.token, viewModel::tokenChanged, Modifier.fillMaxWidth(),
-            label = { Text("临时访问凭据（选填）") }, singleLine = true, visualTransformation = PasswordVisualTransformation())
-        Note("凭据只在本次运行中有效，不会写入设备。")
-        Action("使用临时凭据", viewModel::useToken, secondary = true)
+        if (!online) Note("当前为本地演示，不会联网。")
+        if (online) {
+            Heading("连接方式")
+            val direct = state.preferences.usePersonalKey
+            Action("百炼 · 使用个人 API Key", { viewModel.choosePersonalKey(true) }, secondary = !direct, enabled = !state.checking)
+            Action("自建网关", { viewModel.choosePersonalKey(false) }, secondary = direct, enabled = !state.checking)
+            if (direct) {
+                PersonalKeySettings(state.configured, viewModel::applyPersonalKey, viewModel::clearPersonalKey)
+            } else GatewaySettings(state, viewModel)
+            state.message?.let { Notice(it, mark = Mark.Check) }
+            state.error?.let { error ->
+                Notice(if (direct && error == Failure.INVALID_INPUT)
+                    "请输入有效的百炼 API Key。" else error.fieldMessage, true)
+            }
+        }
         HorizontalDivider()
         Heading("隐私与本地记录")
         Notice("只有确认后才发送去除原始信息的照片副本。附上地点、记录路线和在线发送分别授权。", mark = Mark.Shield)
         Note("图鉴保存在应用的私有空间，不参与云备份。删除发现请在图鉴中确认，相册原图会保留。上传同意和实时定位不会长期保存。")
         PermissionSettings()
+    }
+}
+
+@Composable
+private fun PersonalKeySettings(active: Boolean, onApply: (String) -> Boolean, onClear: () -> Unit) {
+    var key by remember { mutableStateOf("") }
+    val focus = LocalFocusManager.current
+    Note("使用阿里云百炼北京地域的按量付费 API Key。确认发送后，百炼会处理内容，费用计入你的模型账户。")
+    Note(if (active) "API Key 已启用。应用进程结束后需重新输入。" else "输入 Key 开启真实识别。Key 仅在本次运行中保留。")
+    OutlinedTextField(key, { key = it.take(256) }, Modifier.fillMaxWidth(), singleLine = true,
+        label = { Text("百炼 API Key") }, visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+    Action(if (active) "更新 API Key" else "启用百炼识别", {
+        if (onApply(key)) {
+            key = ""
+            focus.clearFocus()
+        }
+    }, enabled = key.isNotBlank())
+    if (active) Link("清除 API Key", { key = ""; onClear() })
+}
+
+@Composable
+private fun GatewaySettings(state: ProfileUiState, viewModel: ProfileViewModel) {
+    Heading("网关连接")
+    Note("只使用你信任的 HTTPS 网关。保存时仅检查地址格式，不会尝试连接或上传图片。长期密钥请留在服务端。")
+    OutlinedTextField(state.gatewayName, { viewModel.updateGatewayFields(it, state.gatewayUrl) },
+        Modifier.fillMaxWidth(), label = { Text("服务名称（选填）") }, singleLine = true)
+    OutlinedTextField(state.gatewayUrl, { viewModel.updateGatewayFields(state.gatewayName, it) },
+        Modifier.fillMaxWidth(), label = { Text("HTTPS 服务地址") }, singleLine = true)
+    Action("保存连接", viewModel::saveGateway, enabled = !state.checking)
+    if (state.savedOnline) {
+        OutlinedTextField(state.token, viewModel::tokenChanged, Modifier.fillMaxWidth(),
+            label = { Text("临时访问凭据（选填）") }, singleLine = true,
+            enabled = !state.checking, visualTransformation = PasswordVisualTransformation())
+        Note("仅本次运行有效。请使用网关凭据，切勿输入模型密钥。留空提交可清除凭据。")
+        Action("使用临时凭据", viewModel::useToken, secondary = true, enabled = !state.checking)
+        Note("检查时只向 ${state.preferences.gatewayUrl} 发送请求编号、语言和已启用的凭据。不会上传照片或调用模型。")
+        Action(if (state.checking) "正在检查…" else "检查连接", viewModel::checkConnection, enabled = state.canCheck)
     }
 }
 

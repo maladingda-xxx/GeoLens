@@ -17,10 +17,12 @@ class PreferencesStore(context: Context) {
         reduceMotion = prefs.getBoolean("reduceMotion", false),
         gatewayUrl = prefs.getString("gatewayUrl", null),
         gatewayName = prefs.getString("gatewayName", null),
+        usePersonalKey = prefs.getBoolean("usePersonalKey", prefs.getString("gatewayUrl", null) == null),
     )
 
     fun interests(value: Set<ObservationCategory>) { prefs.edit().putStringSet("interests", value.map { it.name }.toSet()).apply() }
     fun mode(value: RunMode) { prefs.edit().putString("mode", value.name).apply() }
     fun reduceMotion(value: Boolean) { prefs.edit().putBoolean("reduceMotion", value).apply() }
     fun gateway(url: String?, name: String?) { prefs.edit().putString("gatewayUrl", url).putString("gatewayName", name).apply() }
+    fun usePersonalKey(value: Boolean) { prefs.edit().putBoolean("usePersonalKey", value).apply() }
 }

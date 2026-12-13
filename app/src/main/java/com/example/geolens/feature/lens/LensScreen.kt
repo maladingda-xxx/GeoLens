@@ -118,7 +118,7 @@ fun LensScreen(
         }
     }
     state.pending?.let {
-        ConfirmSheet(it.purpose, "接收方  ${it.request.receiver.root}\n\n${it.detail}\n\n只授权本次发送，不授权保存或持续上传。",
+        ConfirmSheet(it.purpose, "${it.request.receiver.recipientDisclosure}\n\n${it.detail}\n\n只授权本次发送。",
             "确认并发送", "不发送", viewModel::confirmSend, viewModel::rejectSend)
     }
     if (otherMission || rechoose) {

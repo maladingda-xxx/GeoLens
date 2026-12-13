@@ -1,0 +1,16 @@
+beforeProject { p ->
+    if (p.path == ':app') {
+        p.pluginManager.withPlugin('com.android.application') {
+            p.android.sourceSets.test.kotlin.srcDir(p.rootProject.file("specs/003-live-recognition/ui"))
+        }
+    }
+    if (p.path == ':core:data') {
+        p.pluginManager.withPlugin('com.android.library') {
+            p.android.sourceSets.test.kotlin.srcDir(p.rootProject.file("specs/003-live-recognition/host"))
+            p.tasks.withType(Test).configureEach {
+                systemProperty 'geolens.root', p.rootProject.projectDir.absolutePath
+                outputs.upToDateWhen { false }
+            }
+        }
+    }
+}

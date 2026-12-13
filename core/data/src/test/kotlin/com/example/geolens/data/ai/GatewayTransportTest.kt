@@ -4,7 +4,10 @@ import com.example.geolens.domain.Failure
 import com.example.geolens.domain.Outcome
 import com.example.geolens.domain.RunMode
 import com.example.geolens.domain.newId
+import com.example.geolens.domain.observation.ObservationCategory
 import com.google.gson.JsonObject
+import com.google.gson.JsonArray
+import com.google.gson.JsonParser
 import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.util.concurrent.TimeUnit
@@ -54,6 +57,127 @@ class GatewayTransportTest {
         assertFalse(session.isCurrent(request))
         assertEquals(Outcome.Error(Failure.CONSENT_REQUIRED), session.send(request, request.input()))
         assertEquals(Outcome.Error(Failure.NOT_CONFIGURED), session.setBearerToken(request.receiver, "expired-token"))
+    }
+
+    @Test fun `explicit connection check sends no media and leaves photo consent intact`() = runBlocking {
+        HttpsGateway().use { gateway ->
+            val session = gateway.session()
+            val image = session.authorized(GatewayOperation.ANALYZE)
+            val check = session.authorized(GatewayOperation.CHECK)
+            gateway.server.enqueue(MockResponse().setBody(success(check)))
+            assertTrue(session.send(check, check.input()) is Outcome.Success)
+            val sent = gateway.server.takeRequest(2, TimeUnit.SECONDS)!!
+            assertEquals("/exploration/v1/status", sent.path)
+            assertEquals(check.input().toString(), sent.body.readUtf8())
+            assertTrue(session.isCurrent(image))
+            val unexpected = session.authorized(GatewayOperation.CHECK)
+            assertEquals(Outcome.Error(Failure.INVALID_INPUT), session.send(unexpected, unexpected.input(), files.newFile()))
+            assertEquals(1, gateway.server.requestCount)
+        }
+    }
+
+    @Test fun `direct model sends only allowed JSON after consent and clears key when switching`() = runBlocking {
+        HttpsGateway().use { gateway ->
+            val endpoint = gateway.server.url("/compatible-mode/v1/").toString()
+            val receiver = GatewayReceiver.parse(endpoint, true)!!
+            val session = gateway.session()
+            val key = "sk-local-test-key"
+            session.activateModel(receiver, key).value()
+            val id = newId()
+            session.setScope(GatewayScope.OBSERVATION, id)
+            val request = session.prepare(GatewayOperation.ANALYZE, id).value()
+            val photo = files.newFile("private-original.jpg").apply { writeBytes(byteArrayOf(-1, -40, -1, -39)) }
+            assertEquals(Outcome.Error(Failure.CONSENT_REQUIRED), session.send(request, request.input(), photo))
+            assertEquals(0, gateway.server.requestCount)
+            session.authorize(request).value()
+            val modelData = """{"category":"ROCK","timelineEligible":true}"""
+            gateway.server.enqueue(MockResponse().setBody(modelReply(modelData)))
+            assertEquals(JsonParser.parseString(modelData), session.send(request, request.input(), photo).value())
+            val outgoing = gateway.server.takeRequest(2, TimeUnit.SECONDS)!!
+            assertEquals("/compatible-mode/v1/chat/completions", outgoing.path)
+            assertEquals("Bearer $key", outgoing.getHeader("Authorization"))
+            val body = outgoing.body.readUtf8()
+            val user = JsonParser.parseString(body).asJsonObject.objects("messages")[1]
+            assertEquals("data:image/jpeg;base64,/9j/2Q==",
+                user.objects("content").first().getAsJsonObject("image_url").text("url"))
+            assertTrue(body.contains("qwen3-vl-plus"))
+            assertTrue(body.contains("json_object"))
+            for (value in listOf("private-original", request.requestId.toString(), key, "latitude")) assertFalse(body.contains(value))
+            assertEquals(Outcome.Error(Failure.CONSENT_REQUIRED), session.send(request, request.input(), photo))
+
+            val pending = session.prepare(GatewayOperation.ANALYZE, id).value()
+            session.configureReceiver(endpoint).value() // Even the same URL is a different connection type.
+            assertEquals(Outcome.Error(Failure.CONSENT_REQUIRED), session.authorize(pending))
+            val status = session.authorized(GatewayOperation.CHECK)
+            gateway.server.enqueue(MockResponse().setBody(success(status)))
+            session.send(status, status.input()).value()
+            assertNull(gateway.server.takeRequest(2, TimeUnit.SECONDS)!!.getHeader("Authorization"))
+            session.activateModel(receiver, key).value()
+            session.setMode(RunMode.DEMO)
+            session.setMode(RunMode.ONLINE)
+            assertNull(session.configuredReceiver())
+        }
+    }
+
+    @Test fun `direct model maps supplier errors and rejects unknown evidence`() = runBlocking {
+        HttpsGateway().use { gateway ->
+            val session = gateway.session()
+            session.activateModel(GatewayReceiver.parse(gateway.server.url("/v1/").toString(), true)!!,
+                "sk-local-test-key").value()
+            val photo = files.newFile().apply { writeBytes(byteArrayOf(-1, -40, -1, -39)) }
+            val catalog = JsonObject().apply { addProperty("known", "可信资料") }
+            val operation = GatewayOperation.EVOLUTION
+            for ((http, content, expected) in listOf(
+                Triple(401, "unstructured supplier error", Failure.AUTHORIZATION),
+                Triple(429, "rate limit", Failure.RATE_LIMITED),
+                Triple(200, modelReply("""{"insufficient":true}"""), Failure.INSUFFICIENT_EVIDENCE),
+                Triple(200, modelReply("""{"stages":[{"factIds":["invented"]}]}"""), Failure.INVALID_RESPONSE),
+                Triple(200, modelReply("""{"stages":[]}""", "length"), Failure.INVALID_RESPONSE),
+            )) {
+                val request = session.authorized(operation)
+                gateway.server.enqueue(MockResponse().setResponseCode(http).setBody(content))
+                assertEquals(Outcome.Error(expected), session.send(request, request.input(), photo, catalog))
+            }
+            assertEquals(5, gateway.server.requestCount)
+        }
+    }
+
+    @Test fun `direct model uses consent context and adapts facts and mission templates`() = runBlocking {
+        HttpsGateway().use { gateway ->
+            val session = gateway.session()
+            session.activateModel(GatewayReceiver.parse(gateway.server.url("/v1/").toString(), true)!!,
+                "sk-local-test-key").value()
+            val photo = files.newFile().apply { writeBytes(byteArrayOf(-1, -40, -1, -39)) }
+            val ask = session.authorized(GatewayOperation.ASK)
+            val askInput = ask.input().apply {
+                addProperty("question", "哪里有线索？")
+                add("history", JsonArray())
+            }
+            gateway.server.enqueue(MockResponse().setBody(modelReply("""{"answer":"谷壁","uncertainty":"角度有限"}""")))
+            assertEquals("谷壁", session.send(ask, askInput, photo).value().text("answer"))
+            assertTrue(gateway.server.takeRequest().body.readUtf8().contains("哪里有线索？"))
+
+            val evolution = session.authorized(GatewayOperation.EVOLUTION)
+            val stage = """{"name":"沉积","sceneCue":"DEPOSITION","reconstruction":null,"factIds":["known"]}"""
+            val evolutionOutput = """{"title":"河谷","stages":[$stage,$stage,$stage]}"""
+            gateway.server.enqueue(MockResponse().setBody(modelReply(evolutionOutput)))
+            val facts = JsonObject().apply { addProperty("known", "地质资料") }
+            val result = session.send(evolution, evolution.input(), photo, facts).value().objects("stages")
+            assertEquals(listOf(0, 1, 2), result.map { it.integer("order") })
+            assertTrue(result.all { it.get("age").isJsonNull })
+            assertTrue(gateway.server.takeRequest().body.readUtf8().contains("地质资料"))
+
+            val missions = MissionGateway(session) { mapOf("rock-texture" to ObservationCategory.ROCK) }
+            val offer = session.authorized(GatewayOperation.MISSION)
+            gateway.server.enqueue(MockResponse().setBody(modelReply(
+                """{"suggestions":[{"templateId":"rock-texture","reasonCode":"INTEREST"}]}""",
+            )))
+            val suggestions = missions.suggest(offer, MissionConsentFields(setOf(ObservationCategory.ROCK), null)).value()
+            assertEquals(ObservationCategory.ROCK, suggestions.single().category)
+            val missionBody = gateway.server.takeRequest().body.readUtf8()
+            assertFalse(missionBody.contains("image_url"))
+            assertTrue(missionBody.contains("rock-texture"))
+        }
     }
 
     @Test fun `authorized image uses fixed multipart path and name and cannot repeat`() = runBlocking {
@@ -207,6 +331,15 @@ class GatewayTransportTest {
     }
 
     private fun success(request: GatewayRequest) = """{"version":1,"requestId":"${request.requestId}","data":{}}"""
+
+    private fun modelReply(content: String, finishReason: String = "stop") = JsonObject().apply {
+        add("choices", JsonArray().apply {
+            add(JsonObject().apply {
+                addProperty("finish_reason", finishReason)
+                add("message", JsonObject().apply { addProperty("content", content) })
+            })
+        })
+    }.toString()
 
     private fun error(request: GatewayRequest, code: String) =
         """{"version":1,"requestId":"${request.requestId}","error":{"code":"$code"}}"""

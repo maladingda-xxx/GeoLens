@@ -48,7 +48,13 @@ class AppGraph(
     val gateway: GatewaySession by lazy(gatewayFactory)
     val mockAi: MockObservationAi by lazy { MockObservationAi(appContext) }
     val onlineAi: ObservationGateway by lazy { ObservationGateway(draftImages, gateway) }
-    val missionGateway: MissionGateway by lazy { MissionGateway(gateway) }
+    val missionGateway: MissionGateway by lazy {
+        MissionGateway(gateway) {
+            localMissions.all().mapNotNull { template ->
+                template.category?.let { template.templateId to it }
+            }.toMap()
+        }
+    }
     val evolutionCatalog: LocalEvolutionCatalog by lazy { LocalEvolutionCatalog(appContext) }
     val evolutionGateway: EvolutionGateway by lazy {
         EvolutionGateway(draftImages, gateway, evolutionCatalog.facts())

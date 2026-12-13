@@ -49,6 +49,8 @@ class MissionGatewayTest {
         val scope = newId(); session.setScope(GatewayScope.MISSION, scope)
         for ((consent, reason) in listOf(
             MissionConsentFields(null, null) to "INTEREST",
+            MissionConsentFields(setOf(ObservationCategory.PLANT), null) to "INTEREST",
+            MissionConsentFields(null, mapOf(ObservationCategory.ROCK to 0)) to "RECENT_ACTIVITY",
             MissionConsentFields(null, mapOf(ObservationCategory.ROCK to 1)) to "INTEREST",
             MissionConsentFields(setOf(ObservationCategory.ROCK), null) to "REGION_CONTEXT",
         )) {

@@ -36,7 +36,9 @@ fun TimelineScreen(viewModel: TimelineViewModel, onBack: () -> Unit, modifier: M
         }
     }
     state.pending?.let {
-        ConfirmSheet("生成地貌演变", "接收方  ${it.receiver.root}\n\n仅发送当前照片、分类线索、资料目录版本和允许引用的资料编号。不发送位置、轨迹或其他图鉴记录。",
+        val data = if (it.receiver.isDirectModel) "发送当前照片、分类线索和可用的科学资料。"
+            else "发送当前照片、分类线索、资料目录版本和允许引用的资料编号。"
+        ConfirmSheet("生成地貌演变", "${it.receiver.recipientDisclosure}\n\n$data 不发送位置、轨迹或其他图鉴记录。",
             "确认并生成", "取消", viewModel::confirmOnline, viewModel::rejectOnline)
     }
 }

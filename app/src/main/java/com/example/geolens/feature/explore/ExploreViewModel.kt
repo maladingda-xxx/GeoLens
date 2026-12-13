@@ -3,6 +3,8 @@ package com.example.geolens.feature.explore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.geolens.data.ai.GatewayRequest
+import com.example.geolens.data.ai.awaitGateway
+import com.example.geolens.domain.mission.ReasonCode
 import com.example.geolens.data.ai.GatewayScope
 import com.example.geolens.data.ai.GatewaySession
 import com.example.geolens.data.ai.MissionConsentFields
@@ -78,23 +80,30 @@ class ExploreViewModel(
     fun rejectOnline() { gateway.cancel(GatewayScope.MISSION); _state.value = _state.value.copy(pendingOnline = null) }
     fun confirmOnline() {
         val request = _state.value.pendingOnline ?: return
-        if (gateway.authorize(request) is Outcome.Error) { _state.value = _state.value.copy(error = Failure.CONSENT_REQUIRED); return }
+        if (gateway.authorize(request) is Outcome.Error) {
+            _state.value = _state.value.copy(pendingOnline = null, onlineError = Failure.CONSENT_REQUIRED)
+            return
+        }
         val interests = _state.value.interests.takeIf { _state.value.onlineIncludeInterests }
         val counts = _state.value.savedDiscoveries.groupBy { it.category }.mapValues { it.value.size }
             .takeIf { _state.value.onlineIncludeRecent }
-        _state.value = _state.value.copy(pendingOnline = null, onlineLoading = true)
+        _state.value = _state.value.copy(pendingOnline = null, onlineLoading = true, onlineError = null)
         viewModelScope.launch {
-            when (val result = missionGateway.suggest(request, MissionConsentFields(interests, counts))) {
-                is Outcome.Error -> _state.value = _state.value.copy(onlineLoading = false, error = result.reason)
+            when (val result = awaitGateway { missionGateway.suggest(request, MissionConsentFields(interests, counts)) }) {
+                is Outcome.Error -> _state.value = _state.value.copy(onlineLoading = false, onlineError = result.reason)
                 is Outcome.Success -> {
                     val mapped = result.value.map { reply ->
                         val template = localSuggestions.byId(reply.templateId)
-                            ?: return@launch run { _state.value = _state.value.copy(onlineLoading = false, error = Failure.INVALID_RESPONSE) }
-                        if (reply.category != null && template.category != null && reply.category != template.category) {
-                            return@launch run { _state.value = _state.value.copy(onlineLoading = false, error = Failure.INVALID_RESPONSE) }
+                            ?: return@launch run { _state.value = _state.value.copy(onlineLoading = false, onlineError = Failure.INVALID_RESPONSE) }
+                        if (template.category == null || reply.category != template.category) {
+                            return@launch run { _state.value = _state.value.copy(onlineLoading = false, onlineError = Failure.INVALID_RESPONSE) }
                         }
-                        MissionSuggestion(template, MissionOrigin.ONLINE, reply.reasonCode,
-                            "来自本次在线推荐", EvidencePolicy.REAL_OBSERVATION)
+                        val reason = when (reply.reasonCode) {
+                            ReasonCode.INTEREST -> "根据你的探索兴趣"
+                            ReasonCode.RECENT_ACTIVITY -> "延续图鉴中的观察"
+                            else -> "在线建议"
+                        }
+                        MissionSuggestion(template, MissionOrigin.ONLINE, reply.reasonCode, reason, EvidencePolicy.REAL_OBSERVATION)
                     }
                     _state.value = _state.value.copy(onlineLoading = false, onlineSuggestions = mapped,
                         message = "已收到在线建议。", error = null)
@@ -151,6 +160,7 @@ data class ExploreUiState(
     val onlineIncludeInterests: Boolean = false,
     val onlineIncludeRecent: Boolean = false,
     val onlineLoading: Boolean = false,
+    val onlineError: Failure? = null,
     val onlineSuggestions: List<MissionSuggestion> = emptyList(),
     val pendingOnline: GatewayRequest? = null,
     val message: String? = null,

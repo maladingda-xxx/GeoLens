@@ -1,7 +1,13 @@
 package com.example.geolens.ui
 
+import com.example.geolens.data.ai.GatewayReceiver
 import com.example.geolens.domain.Failure
 import com.example.geolens.domain.Source
+
+internal val GatewayReceiver.recipientDisclosure: String
+    get() = if (isDirectModel)
+        "接收方  阿里云百炼\n$root\n调用费用计入你的模型账户。"
+    else "接收方  $root\n网关会把获准发送的内容交给模型处理。"
 
 internal val Source.fieldLabel: String
     get() = when (this) {
@@ -25,7 +31,7 @@ internal val Failure.fieldMessage: String
         Failure.BUSY -> "正在处理另一个操作。"
         Failure.NOT_CONFIGURED -> "尚未连接在线服务。请前往「我的」中的设置，或使用本地演示。"
         Failure.CONSENT_REQUIRED -> "请重新确认发送内容和接收方。"
-        Failure.AUTHORIZATION -> "连接被拒绝，请检查服务地址或更新临时凭据。"
+        Failure.AUTHORIZATION -> "服务拒绝了请求，请在设置中检查 API Key 或网关凭据。"
         Failure.RATE_LIMITED -> "请求过于频繁，请稍后重试。"
         Failure.INSUFFICIENT_EVIDENCE -> "现有线索不足。可保留观察、补拍，或另开通用演示。"
         Failure.INVALID_RESPONSE -> "未收到完整有效的回答。已有结果已保留。"

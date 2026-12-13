@@ -55,6 +55,8 @@ class PreviewTest {
     @Test fun invalidConnectionAndOfflineFallback() {
         click("我的")
         click("设置")
+        click("使用在线服务", true)
+        click("自建网关", true)
         rule.onAllNodes(hasSetTextAction())[1].performScrollTo().performTextInput("http://example.invalid/")
         click("保存连接", true)
         waitText("输入不符合要求，请检查后重试。")

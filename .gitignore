@@ -20,3 +20,5 @@ out/
 *.class
 *.log
 .env*
+/gateway/.local/
+__pycache__/

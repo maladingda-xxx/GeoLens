@@ -64,9 +64,10 @@ fun TasksScreen(
                 ToggleRow("各类别的记录数量", state.onlineIncludeRecent, onChange = vm::toggleOnlineRecent)
                 if (state.onlineLoading) Skeleton("正在寻找观察主题…")
                 else Action("获取在线建议", vm::prepareOnline, secondary = true)
+                state.onlineError?.let { Notice(it.fieldMessage, true) }
                 state.onlineSuggestions.forEach {
                     HorizontalDivider()
-                    Kicker("在线建议")
+                    Kicker(it.reason)
                     Requirements(it.template, it.evidencePolicy)
                     Action("接受任务", { vm.accept(it, onLens) })
                 }
@@ -76,7 +77,7 @@ fun TasksScreen(
     state.pendingOnline?.let { request ->
         val interests = if (state.onlineIncludeInterests) "分享兴趣类别" else "不分享兴趣"
         val counts = if (state.onlineIncludeRecent) "分享类别计数" else "不分享记录数量"
-        ConfirmSheet("获取在线建议", "接收方  ${request.receiver.root}\n\n本次$interests，$counts。不发送照片、标题、位置、轨迹或其他图鉴记录。仅对本次请求有效。",
+        ConfirmSheet("获取在线建议", "${request.receiver.recipientDisclosure}\n\n本次$interests，$counts。不发送照片、标题、位置、轨迹或其他图鉴记录。仅对本次请求有效。",
             "确认并发送", "不发送", vm::confirmOnline, vm::rejectOnline)
     }
 }

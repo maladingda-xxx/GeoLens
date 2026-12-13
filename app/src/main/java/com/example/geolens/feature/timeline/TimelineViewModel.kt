@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.geolens.data.ai.EvolutionGateway
 import com.example.geolens.data.ai.GatewayRequest
+import com.example.geolens.data.ai.awaitGateway
 import com.example.geolens.data.ai.GatewayScope
 import com.example.geolens.data.ai.GatewaySession
 import com.example.geolens.data.discovery.DiscoveryRepository
@@ -76,7 +77,7 @@ class TimelineViewModel(
         }
         _state.value = _state.value.copy(pending = null, loading = true)
         job = viewModelScope.launch {
-            when (val result = online.generate(current, request)) {
+            when (val result = awaitGateway { online.generate(current, request) }) {
                 is Outcome.Error -> _state.value = _state.value.copy(loading = false, error = result.reason)
                 is Outcome.Success -> _state.value = TimelineUiState(evolution = result.value)
             }

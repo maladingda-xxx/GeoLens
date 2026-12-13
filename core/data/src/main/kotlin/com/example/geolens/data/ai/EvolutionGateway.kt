@@ -45,7 +45,10 @@ class EvolutionGateway(
             addProperty("factCatalogVersion", reviewed.version)
             add("allowedFactIds", JsonArray().apply { reviewed.facts.forEach { add(it.id) } })
         }
-        return when (val response = gateway.send(request, input, image)) {
+        val catalog = if (request.receiver.isDirectModel) JsonObject().apply {
+            reviewed.facts.forEach { addProperty(it.id, it.statement) }
+        } else null
+        return when (val response = gateway.send(request, input, image, catalog)) {
             is Outcome.Error -> response
             is Outcome.Success -> try {
                 Outcome.Success(parseStages(response.value.text("title"), response.value.objects("stages"), Source.ONLINE, reviewed))

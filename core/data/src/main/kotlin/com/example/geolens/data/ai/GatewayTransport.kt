@@ -46,6 +46,7 @@ enum class GatewayOperation(
     internal val specificFields: Set<String>,
 ) {
     ANALYZE(GatewayScope.OBSERVATION, 45_000, emptySet()),
+    CHECK(GatewayScope.CONNECTION, 10_000, emptySet()),
     ASK(GatewayScope.OBSERVATION, 45_000, setOf("context", "history", "question")),
     EVOLUTION(GatewayScope.OBSERVATION, 60_000, setOf("context", "factCatalogVersion", "allowedFactIds")),
     MISSION(GatewayScope.MISSION, 30_000, setOf("interests", "recentCategoryCounts", "regionHint")),
@@ -94,12 +95,13 @@ internal class GatewayTransport(
         token: String?,
         input: JsonObject,
         sanitizedJpeg: File?,
+        modelCatalog: JsonObject? = null,
     ): Outcome<JsonObject> {
         val operation = request.operation
         if (parseId(input.string("requestId").orEmpty()) != request.requestId || input.string("locale") != "zh-CN" ||
             input.keySet().any { it !in commonFields && it !in operation.specificFields }
         ) return Outcome.Error(Failure.INVALID_INPUT)
-        if (operation.scope == GatewayScope.MISSION && sanitizedJpeg != null) {
+        if (operation.scope != GatewayScope.OBSERVATION && sanitizedJpeg != null) {
             return Outcome.Error(Failure.INVALID_INPUT)
         }
         if (operation.scope == GatewayScope.OBSERVATION && sanitizedJpeg == null) {
@@ -107,19 +109,24 @@ internal class GatewayTransport(
         }
         val timeout = timeoutMillis(operation)
         return withTimeoutOrNull(timeout) {
+            val direct = request.receiver.isDirectModel
+            val jpeg = if (sanitizedJpeg == null) null else when (val result = readJpeg(sanitizedJpeg)) {
+                is Outcome.Error -> return@withTimeoutOrNull result
+                is Outcome.Success -> result.value
+            }
             val json = try {
-                gson.toJson(input).toRequestBody(jsonType)
+                withContext(Dispatchers.Default) {
+                    val data = if (direct) DirectModel.body(operation, input, jpeg, modelCatalog) else input
+                    gson.toJson(data).toRequestBody(jsonType)
+                }
             } catch (_: IllegalArgumentException) {
                 return@withTimeoutOrNull Outcome.Error(Failure.INVALID_INPUT)
             }
-            val body = if (sanitizedJpeg == null) json else {
-                when (val jpeg = readJpeg(sanitizedJpeg)) {
-                    is Outcome.Error -> return@withTimeoutOrNull jpeg
-                    is Outcome.Success -> MultipartBody.Builder().setType(MultipartBody.FORM)
-                        .addFormDataPart("image", "image.jpg", jpeg.value)
-                        .addFormDataPart("input", null, json)
-                        .build()
-                }
+            val body = if (direct || jpeg == null) json else {
+                MultipartBody.Builder().setType(MultipartBody.FORM)
+                    .addFormDataPart("image", "image.jpg", jpeg.toRequestBody(jpegType))
+                    .addFormDataPart("input", null, json)
+                    .build()
             }
             try {
                 val api = Retrofit.Builder().baseUrl(request.receiver.url).callFactory(Call.Factory { outgoing ->
@@ -127,13 +134,14 @@ internal class GatewayTransport(
                 }).build().create(Api::class.java)
                 val header = token?.let { "Bearer $it" }
                 val oneShot = OneShotBody(body)
-                val response = when (operation) {
+                val response = if (direct) api.complete(header, oneShot) else when (operation) {
                     GatewayOperation.ANALYZE -> api.analyze(header, oneShot)
+                    GatewayOperation.CHECK -> api.check(header, oneShot)
                     GatewayOperation.ASK -> api.ask(header, oneShot)
                     GatewayOperation.EVOLUTION -> api.evolution(header, oneShot)
                     GatewayOperation.MISSION -> api.mission(header, oneShot)
                 }
-                decode(request, response)
+                if (direct) decodeDirect(operation, response, modelCatalog) else decode(request, response)
             } catch (_: InvalidBody) {
                 Outcome.Error(Failure.INVALID_RESPONSE)
             } catch (_: InterruptedIOException) {
@@ -144,7 +152,7 @@ internal class GatewayTransport(
         } ?: Outcome.Error(Failure.TIMEOUT)
     }
 
-    private suspend fun readJpeg(file: File): Outcome<RequestBody> = withContext(Dispatchers.IO) {
+    private suspend fun readJpeg(file: File): Outcome<ByteArray> = withContext(Dispatchers.IO) {
         // The media store is responsible for re-encoding pixels and stripping metadata.
         // Read a bounded snapshot rather than letting a changing file grow during the upload.
         try {
@@ -152,7 +160,7 @@ internal class GatewayTransport(
             val bytes = file.source().buffer().use { it.readBounded(MAX_JPEG_BYTES) }
                 ?: return@withContext Outcome.Error(Failure.IMAGE_TOO_LARGE)
             if (bytes.isEmpty()) return@withContext Outcome.Error(Failure.INVALID_IMAGE)
-            Outcome.Success(bytes.toRequestBody(jpegType))
+            Outcome.Success(bytes)
         } catch (_: IOException) {
             Outcome.Error(Failure.INVALID_IMAGE)
         } catch (_: SecurityException) {
@@ -164,13 +172,7 @@ internal class GatewayTransport(
         val body = response.body() ?: response.errorBody() ?: return Outcome.Error(Failure.INVALID_RESPONSE)
         val root = try {
             body.use {
-                val text = Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(it.bytes())).toString()
-                JsonReader(StringReader(text)).use { reader ->
-                    reader.strictness = Strictness.STRICT
-                    val value = readJson(reader, depth = 0)
-                    if (reader.peek() != JsonToken.END_DOCUMENT || !value.isJsonObject) throw InvalidBody()
-                    value.asJsonObject
-                }
+                parseObject(Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(it.bytes())).toString())
             }
         } catch (_: IOException) {
             return Outcome.Error(Failure.INVALID_RESPONSE)
@@ -199,9 +201,46 @@ internal class GatewayTransport(
                 415 -> Failure.INVALID_IMAGE
                 422 -> if (code == "INSUFFICIENT_EVIDENCE") Failure.INSUFFICIENT_EVIDENCE else Failure.NETWORK
                 429 -> Failure.RATE_LIMITED
+                408, 504 -> Failure.TIMEOUT
+                502 -> if (code == "INVALID_OUTPUT" || code == "INCOMPLETE") Failure.INVALID_RESPONSE else Failure.NETWORK
                 else -> Failure.NETWORK
             },
         )
+    }
+
+    private fun decodeDirect(operation: GatewayOperation, response: Response<ResponseBody>, catalog: JsonObject?): Outcome<JsonObject> {
+        if (response.code() != 200) {
+            response.body()?.close()
+            response.errorBody()?.close()
+            return Outcome.Error(when (response.code()) {
+                400, 404, 422 -> Failure.INVALID_INPUT
+                401, 403 -> Failure.AUTHORIZATION
+                413 -> Failure.IMAGE_TOO_LARGE
+                408, 504 -> Failure.TIMEOUT
+                429 -> Failure.RATE_LIMITED
+                else -> Failure.NETWORK
+            })
+        }
+        return try {
+            val root = (response.body() ?: throw InvalidBody()).use {
+                parseObject(Charsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(it.bytes())).toString())
+            }
+            val choice = root.objects("choices").single()
+            if (choice.text("finish_reason") != "stop") throw InvalidBody()
+            val data = parseObject(choice.getAsJsonObject("message").text("content"))
+            DirectModel.adapt(operation, data, catalog)
+        } catch (_: IOException) {
+            Outcome.Error(Failure.INVALID_RESPONSE)
+        } catch (_: RuntimeException) {
+            Outcome.Error(Failure.INVALID_RESPONSE)
+        }
+    }
+
+    private fun parseObject(text: String): JsonObject = JsonReader(StringReader(text)).use { reader ->
+        reader.strictness = Strictness.STRICT
+        val value = readJson(reader, depth = 0)
+        if (reader.peek() != JsonToken.END_DOCUMENT || !value.isJsonObject) throw InvalidBody()
+        value.asJsonObject
     }
 
     private fun readJson(reader: JsonReader, depth: Int): JsonElement {
@@ -238,6 +277,14 @@ internal class GatewayTransport(
     }
 
     private interface Api {
+        @Streaming
+        @POST("chat/completions")
+        suspend fun complete(@Header("Authorization") auth: String?, @Body body: RequestBody): Response<ResponseBody>
+
+        @Streaming
+        @POST("v1/status")
+        suspend fun check(@Header("Authorization") auth: String?, @Body body: RequestBody): Response<ResponseBody>
+
         @Streaming
         @POST("v1/observations/analyze")
         suspend fun analyze(@Header("Authorization") auth: String?, @Body body: RequestBody): Response<ResponseBody>

@@ -9,4 +9,5 @@ data class Preferences(
     val reduceMotion: Boolean = false,
     val gatewayUrl: String? = null,
     val gatewayName: String? = null,
+    val usePersonalKey: Boolean = gatewayUrl == null,
 )

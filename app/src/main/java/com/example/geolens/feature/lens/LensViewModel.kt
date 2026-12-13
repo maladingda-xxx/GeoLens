@@ -4,6 +4,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.geolens.data.ai.GatewayOperation
+import com.example.geolens.data.ai.awaitGateway
 import com.example.geolens.data.ai.GatewayRequest
 import com.example.geolens.data.ai.GatewayScope
 import com.example.geolens.data.ai.GatewaySession
@@ -136,7 +137,7 @@ class LensViewModel(
         else when (val prepared = online?.prepareQuestion(session, question)) {
             null, is Outcome.Error -> fail(prepared?.let { (it as Outcome.Error).reason } ?: Failure.NOT_CONFIGURED)
             is Outcome.Success -> _state.value = _state.value.copy(
-                pending = PendingConsent(prepared.value, session.id, generation.current, "围绕当前照片提问", "当前照片、当前分类线索和最近 8 轮问答；不包含其他发现。"),
+                pending = PendingConsent(prepared.value, session.id, generation.current, "围绕当前照片提问", "发送当前照片、本次问题、分类线索和最近最多 8 轮问答。不包含其他发现。"),
                 pendingQuestion = question, phase = LensPhase.RESULT,
             )
         }
@@ -169,7 +170,7 @@ class LensViewModel(
         val stamp = stamp(session, request)
         _state.value = _state.value.copy(phase = LensPhase.ANALYZING, error = null)
         activeJob = viewModelScope.launch {
-            val result = if (request == null) mock.analyze(session) else online!!.analyze(session, request)
+            val result = if (request == null) mock.analyze(session) else awaitGateway { online!!.analyze(session, request) }
             if (!accepts(stamp)) return@launch
             when (result) {
                 is Outcome.Error -> fail(result.reason)
@@ -187,7 +188,7 @@ class LensViewModel(
         val stamp = stamp(session, request)
         _state.value = _state.value.copy(phase = LensPhase.ASKING, error = null)
         activeJob = viewModelScope.launch {
-            val result = if (request == null) mock.ask(session, question) else online!!.ask(session, question, request)
+            val result = if (request == null) mock.ask(session, question) else awaitGateway { online!!.ask(session, question, request) }
             if (!accepts(stamp)) return@launch
             when (result) {
                 is Outcome.Error -> fail(result.reason)

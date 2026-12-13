@@ -59,14 +59,19 @@ $adb = Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe'
 3. 返回镜头保存到图鉴，可尝试取消/开启单个位置授权。断网、退出并重启后，从「图鉴」打开记录，再重开已保存时光机。
 4. 重复保存同一会话，确认图鉴中没有出现第二条；删除需在确认框中同意，路径上的任务证据会失效。
 
+## 手机直连识别
+
+分享普通 Debug APK 后，收件人可以在「我的 → 设置 → 使用在线服务」选择「百炼 · 使用个人 API Key」，输入自己的阿里云百炼北京地域按量付费 API Key，再点「启用百炼识别」。手机联网后即可用新拍摄或导入的照片识别。应用进程结束后需重新输入 Key。见 [安装与测试说明](specs/004-phone-api-key/quickstart.md)。
+
 ## 在线网关
 
-只在你会自行提供并获授权的 HTTPS 网关下使用。默认不启用，也不会探测服务。
+已提供单用户 HTTPS 网关与 USB 真机脚本。可在项目根目录运行 `pwsh -NoProfile -File .\gateway\phone.ps1`。按 [真机指南](specs/003-live-recognition/quickstart.md) 在电脑终端配置模型，在手机使用临时凭据。默认关闭在线模式，保存地址不会探测服务。另有 [反馈模板](specs/003-live-recognition/feedback.md) 与 [验证记录](specs/003-live-recognition/validation.md)。
 
-- 在「我的 → 设置」填写显示名称和 HTTPS 根地址，例如 `https://example.invalid/exploration/`；保存只验证 URL 格式，不发请求。
+- 在「我的 → 设置」开启在线服务后选择「自建网关」，填写显示名称和 HTTPS 根地址，例如 `https://example.invalid/exploration/`；保存只验证 URL 格式，不发请求。
 - 开启「使用在线服务」；**每次**分析、追问、演变和任务建议都必须看到接收方与发送范围并单独确认。切换模式、接收方或照片/任务上下文会让旧的授权失效。
 - 如网关签发短会话凭据，可在「我的 → 设置」输入临时访问凭据并选择「使用临时凭据」。该值只在当前进程内存中，应用不写入日志、数据库或 APK。
-- 模型长期密钥必须由服务端保管，**不要把任何真实密钥写进 APK、源码或 README**。
+- 自建网关的模型密钥由服务端保管。个人直连的 Key 仅在手机当前进程内使用。
+- 「检查连接」只检查网关和认证。导入或拍摄新照片才能使用模型。内置样例固定离线。网关会将本次授权的观察资料转给配置的模型服务，使用前确认其数据处理规则。
 - 网关路径和字段约束见 [ai-gateway.md](specs/001-field-exploration/contracts/ai-gateway.md)。在线失败会保留已经成功的识别或问答，不会静默回退成 Mock。
 
 ## 隐私与数据边界
@@ -83,6 +88,8 @@ $adb = Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe'
 app/                     Compose UI、CameraX、导航、ViewModel、主题
 core/domain/             纯 Kotlin 领域模型、证据/年龄/轨迹/任务规则、接口
 core/data/               Room、私有媒体、前台定位、Mock、HTTPS 网关适配
+gateway/                 Python 视觉模型网关、本机 TLS 与 USB 调试脚本
+specs/003-live-recognition/  在线契约、跨端测试、真机流程与反馈
 specs/001-field-exploration/  业务规范、计划、数据模型、契约、任务和验证记录
 specs/002-modern-naturalism/  UI 规范、设计契约、主机测试、资源授权和布局预览
 ```
@@ -98,7 +105,7 @@ specs/002-modern-naturalism/  UI 规范、设计契约、主机测试、资源�
 | Robolectric + Compose 主机走查 | 执行步骤与覆盖情况见 002 的 validation.md |
 | Room instrumented 测试 | 已编写，需实体手机；本机无设备，未执行 |
 | CameraX、系统选图、定位、权限、轨迹 | 需实体手机，未执行 |
-| 获授权真实多模态网关 | 未配置、未执行 |
+| 自建网关 | 本地 HTTPS 与替身测试已运行，真实模型和实体手机仍待验证 |
 | 至少 5 位首次体验者和户外单手走查 | 未执行 |
 
 验收命令和场景见 [quickstart.md](specs/001-field-exploration/quickstart.md)。不能把 Mock、JVM 测试或代码阅读结果当作在线或真机通过。

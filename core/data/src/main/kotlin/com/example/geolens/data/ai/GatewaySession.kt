@@ -10,20 +10,35 @@ import java.io.File
 import java.net.URI
 import java.net.URISyntaxException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /** An independent request slot: all photo actions share a slot, missions do not. */
-enum class GatewayScope { OBSERVATION, MISSION }
+enum class GatewayScope { OBSERVATION, MISSION, CONNECTION }
+
+/** Mode/recipient changes cancel the transport child. A still-visible screen must leave
+ * its loading state. Actual ViewModel or user cancellation continues to propagate. */
+suspend fun <T> awaitGateway(block: suspend () -> Outcome<T>): Outcome<T> = try {
+    block()
+} catch (cancelled: CancellationException) {
+    currentCoroutineContext().ensureActive()
+    Outcome.Error(Failure.CANCELLED)
+}
 
 /** Opaque receiver handle. Use [root] to show the actual configured recipient before consent. */
-class GatewayReceiver private constructor(internal val url: HttpUrl) {
+class GatewayReceiver private constructor(internal val url: HttpUrl, val isDirectModel: Boolean) {
     val root: String get() = url.toString()
 
     companion object {
-        fun parse(value: String): GatewayReceiver? {
+        internal const val BAILIAN_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1/"
+
+        fun parse(value: String): GatewayReceiver? = parse(value, false)
+
+        internal fun parse(value: String, directModel: Boolean): GatewayReceiver? {
             // HttpUrl is deliberately forgiving; reject ambiguous input before canonicalizing.
             if (value.any { it == '\\' || it.isWhitespace() || it.isISOControl() }) return null
             val uri = try {
@@ -41,6 +56,7 @@ class GatewayReceiver private constructor(internal val url: HttpUrl) {
             } ?: return null
             return GatewayReceiver(
                 if (url.encodedPath.endsWith('/')) url else url.newBuilder().addPathSegment("").build(),
+                directModel,
             )
         }
     }
@@ -67,13 +83,33 @@ class GatewaySession internal constructor(private val transport: GatewayTranspor
     fun configuredReceiver(): GatewayReceiver? = synchronized(lock) { receiver }
     fun currentMode(): RunMode = synchronized(lock) { mode }
 
+    /** Explicit settings action. No photographs or observation context. */
+    suspend fun checkConnection(): Outcome<Unit> {
+        val id = newId()
+        setScope(GatewayScope.CONNECTION, id)
+        val request = when (val pending = prepare(GatewayOperation.CHECK, id)) {
+            is Outcome.Error -> return pending
+            is Outcome.Success -> pending.value
+        }
+        if (authorize(request) is Outcome.Error) return Outcome.Error(Failure.CANCELLED)
+        val input = JsonObject().apply {
+            addProperty("requestId", request.requestId.toString())
+            addProperty("locale", "zh-CN")
+        }
+        return when (val response = send(request, input)) {
+            is Outcome.Error -> response
+            is Outcome.Success -> if (response.value.get("ready") == com.google.gson.JsonPrimitive(true))
+                Outcome.Success(Unit) else Outcome.Error(Failure.INVALID_RESPONSE)
+        }
+    }
+
     /** Invalid settings fail closed. Passing null explicitly clears the configuration. */
     fun configureReceiver(root: String?): Outcome<Unit> {
         val parsed = root?.let { GatewayReceiver.parse(it) }
         // Invalid input must not silently erase a previously usable recipient.
         if (root != null && parsed == null) return Outcome.Error(Failure.INVALID_INPUT)
         val jobs = synchronized(lock) {
-            if (receiver?.url == parsed?.url) emptyList() else {
+            if (receiver?.url == parsed?.url && receiver?.isDirectModel == parsed?.isDirectModel) emptyList() else {
                 receiver = parsed
                 bearerToken = null
                 discardAll()
@@ -83,10 +119,28 @@ class GatewaySession internal constructor(private val transport: GatewayTranspor
         return Outcome.Success(Unit)
     }
 
+    /** A personal key can only be installed with the built-in provider, never with a custom URL. */
+    fun usePersonalKey(key: String): Outcome<Unit> {
+        return activateModel(GatewayReceiver.parse(GatewayReceiver.BAILIAN_URL, true)!!, key)
+    }
+
+    internal fun activateModel(recipient: GatewayReceiver, key: String): Outcome<Unit> {
+        if (!recipient.isDirectModel || !personalKeyPattern.matches(key)) return Outcome.Error(Failure.INVALID_INPUT)
+        val jobs = synchronized(lock) {
+            receiver = recipient
+            bearerToken = key
+            mode = RunMode.ONLINE
+            discardAll()
+        }
+        jobs.forEach { it.cancel() }
+        return Outcome.Success(Unit)
+    }
+
     fun setMode(mode: RunMode) {
         val jobs = synchronized(lock) {
             if (this.mode == mode) return
             this.mode = mode
+            if (receiver?.isDirectModel == true) receiver = null
             bearerToken = null
             discardAll()
         }
@@ -96,7 +150,7 @@ class GatewaySession internal constructor(private val transport: GatewayTranspor
     /** Set or clear a short-lived credential explicitly for the current online recipient. */
     fun setBearerToken(expectedReceiver: GatewayReceiver, token: String?): Outcome<Unit> {
         val jobs = synchronized(lock) {
-            if (mode != RunMode.ONLINE || receiver !== expectedReceiver) {
+            if (mode != RunMode.ONLINE || receiver !== expectedReceiver || expectedReceiver.isDirectModel) {
                 return Outcome.Error(Failure.NOT_CONFIGURED)
             }
             if (token != null && (token.length > 8192 || !bearerPattern.matches(token))) {
@@ -139,6 +193,7 @@ class GatewaySession internal constructor(private val transport: GatewayTranspor
     fun prepare(operation: GatewayOperation, scopeId: RecordId): Outcome<GatewayRequest> = synchronized(lock) {
         val recipient = receiver ?: return Outcome.Error(Failure.NOT_CONFIGURED)
         if (mode != RunMode.ONLINE) return Outcome.Error(Failure.NOT_CONFIGURED)
+        if (recipient.isDirectModel && operation == GatewayOperation.CHECK) return Outcome.Error(Failure.INVALID_INPUT)
         val lane = lanes.getValue(operation.scope)
         if (lane.scopeId != scopeId) return Outcome.Error(Failure.CANCELLED)
         if (lane.phase == Phase.SENDING) return Outcome.Error(Failure.BUSY)
@@ -174,6 +229,7 @@ class GatewaySession internal constructor(private val transport: GatewayTranspor
         request: GatewayRequest,
         input: JsonObject,
         sanitizedJpeg: File? = null,
+        modelCatalog: JsonObject? = null,
     ): Outcome<JsonObject> = coroutineScope {
         val job = coroutineContext[Job]!!
         val lane = lanes.getValue(request.operation.scope)
@@ -190,7 +246,7 @@ class GatewaySession internal constructor(private val transport: GatewayTranspor
             bearerToken
         }
         try {
-            val result = transport.send(request, token, input, sanitizedJpeg)
+            val result = transport.send(request, token, input, sanitizedJpeg, modelCatalog)
             coroutineContext.ensureActive()
             synchronized(lock) {
                 if (lane.request !== request) Outcome.Error(Failure.CANCELLED) else {
@@ -229,5 +285,6 @@ class GatewaySession internal constructor(private val transport: GatewayTranspor
 
     companion object {
         private val bearerPattern = Regex("[A-Za-z0-9._~+/-]+=*")
+        private val personalKeyPattern = Regex("sk-[A-Za-z0-9_-]{8,200}")
     }
 }
