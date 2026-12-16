@@ -10,7 +10,7 @@
 
 Wide landscape 3:2 editorial nature photograph of a turquoise alpine lake reflecting craggy snowy sunlit peaks, a band of dark pine forests, blue sky, real natural camera textures, deep shadow detail, bold contrast. Match the majestic high mountain scenery visible in the top of the supplied screenshot. The entire output should be ONLY the photo edge to edge, no text or overlays, no typography, no icons, NO interface, no rounded corners, no border, no people. Keep dark sky in top left quarter and deep turquoise water in lower quarter for future text overlay.
 
-[field_terrain.png](../../app/src/main/res/drawable-nodpi/field_terrain.png) · map.png
+[field_terrain.png](field_terrain.png) · map.png
 
 Portrait 9:16 image. Create a completely label-free topographic wallpaper inspired by the provided background. Full-bleed, refined ivory and pale sage shaded relief with delicate tan contour lines and a single winding very pale sky-blue stream, thin tributaries and broad organic valleys like the reference. Completely empty: NO green track or trail or route, NO pins, NO point, NO lettering or numbers, no map symbols, no status bar, no UI, no buttons, no bottom panel, no gradients to blank at edges, no frames, only the clean topographic paper art across the whole canvas.
 

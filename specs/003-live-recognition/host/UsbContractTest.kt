@@ -56,7 +56,7 @@ class UsbContractTest {
                     assertEquals("history=$it", turn.answer)
                     photo = photo.copy(turns = photo.turns + turn)
                 }
-                val catalog = ReviewedFacts("2026.12", listOf(FactRef("uplift.erosion", "test", "ref", "text", "2026.12")))
+                val catalog = ReviewedFacts("2026.12.1", listOf(FactRef("uplift.erosion", "test", "ref", "text", "2026.12.1")))
                 val geo = EvolutionGateway(drafts, session, catalog)
                 val evolution = geo.generate(photo, authorize(geo.prepare(photo).ok())).ok()
                 assertEquals(catalog.facts, evolution.stages.last().facts)

@@ -26,31 +26,54 @@ import androidx.compose.ui.unit.IntSize
 import com.example.geolens.R
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+internal suspend fun sampledPhoto(source: File, maxDimension: Int): Bitmap? =
+    withContext(Dispatchers.IO) {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(source.absolutePath, bounds)
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > maxDimension) sample *= 2
+        BitmapFactory.decodeFile(source.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample })
+    }
+
 @Composable
-fun FieldImage(file: File?, contentDescription: String, modifier: Modifier = Modifier, maxDimension: Int = 1600, scale: ContentScale = ContentScale.Crop) {
+fun FieldImage(file: File?, contentDescription: String, modifier: Modifier = Modifier, maxDimension: Int = 1600, scale: ContentScale = ContentScale.Crop, markCrop: Boolean = false) {
     var bitmap by remember(file) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     var loaded by remember(file, maxDimension) { mutableStateOf(false) }
     LaunchedEffect(file, maxDimension) {
         bitmap = file?.let { source ->
-            withContext(Dispatchers.IO) {
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeFile(source.absolutePath, bounds)
-                var sample = 1
-                while (maxOf(bounds.outWidth, bounds.outHeight) / sample > maxDimension) sample *= 2
-                BitmapFactory.decodeFile(source.absolutePath, BitmapFactory.Options().apply { inSampleSize = sample })
-                    ?.asImageBitmap()
-            }
+            sampledPhoto(source, maxDimension)?.asImageBitmap()
         }
         loaded = true
     }
     if (!loaded) Skeleton(null, modifier)
-    else if (bitmap != null) Image(bitmap!!, contentDescription, modifier, contentScale = scale)
+    else if (bitmap != null) {
+        val image = bitmap!!
+        val overlay = if (!markCrop) Modifier else Modifier.drawWithContent {
+            drawContent()
+            val side = minOf(size.width / image.width, size.height / image.height) * minOf(image.width, image.height)
+            val left = (size.width-side)/2
+            val top = (size.height-side)/2
+            val shade = Color.Black.copy(alpha = .38f)
+            drawRect(shade, size = Size(left, size.height))
+            drawRect(shade, Offset(left+side, 0f), Size(left, size.height))
+            drawRect(shade, Offset(left, 0f), Size(side, top))
+            drawRect(shade, Offset(left, top+side), Size(side, top))
+            drawRect(Color.White.copy(alpha = .84f), Offset(left, top), Size(side,side), style = Stroke(1.dp.toPx()))
+        }
+        Image(image, contentDescription, modifier.then(overlay), contentScale = scale)
+    }
     else Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
         Text("照片暂不可用", style = MaterialTheme.typography.bodyMedium)
     }

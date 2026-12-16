@@ -30,6 +30,7 @@ import kotlin.math.roundToInt
 fun BoxScope.FieldPanel(
     peek: Dp, middle: Dp, expanded: Dp, dock: Dp = 0.dp,
     initial: Int = 1, backdrop: (@Composable (Modifier) -> Unit)? = null,
+    resetKey: Any? = Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val density = LocalDensity.current
@@ -39,7 +40,7 @@ fun BoxScope.FieldPanel(
         val bottom = peek.toPx().coerceAtMost(top)
         listOf(bottom, middle.toPx().coerceIn(bottom, top), top)
     }
-    var index by remember(initial) { mutableIntStateOf(initial) }
+    var index by remember(initial, resetKey) { mutableIntStateOf(initial) }
     val height = remember(stops) { Animatable(if (reduced) stops[index] else stops[0]) }
     var dragging by remember(stops) { mutableStateOf(false) }
     var drawn by remember(stops) { mutableFloatStateOf(height.value) }
@@ -80,7 +81,8 @@ fun BoxScope.FieldPanel(
                 contentAlignment = Alignment.Center) {
                 Box(Modifier.size(38.dp, 5.dp).background(palette.onSurfaceVariant.copy(.38f), CircleShape))
             }
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            val scroll = key(resetKey) { rememberScrollState() }
+            Column(Modifier.fillMaxWidth().verticalScroll(scroll)
                 .padding(horizontal = gutter).padding(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp), content = content)
         }

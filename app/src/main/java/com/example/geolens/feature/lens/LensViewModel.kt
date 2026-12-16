@@ -35,6 +35,7 @@ class LensViewModel(
     private val mock: ExplorationAi,
     private val online: ObservationGateway?,
     private val gateway: GatewaySession,
+    private val local: com.example.geolens.data.ai.DeviceRecognizer,
 ) : ViewModel() {
     private val generation = RequestGeneration()
     private var activeJob: Job? = null
@@ -74,8 +75,8 @@ class LensViewModel(
 
     private fun currentMode(): RunMode = if (gateway.configuredReceiver() != null &&
         // GatewaySession remains the authority on mode; prepare will fail closed if it was changed.
-        online != null && gateway.configuredReceiver() != null && gateway.currentMode() == RunMode.ONLINE
-    ) RunMode.ONLINE else RunMode.DEMO
+        online != null && gateway.currentMode() == RunMode.ONLINE
+    ) RunMode.ONLINE else RunMode.LOCAL
 
     private fun restorePreview(session: ObservationSession) {
         viewModelScope.launch {
@@ -110,11 +111,21 @@ class LensViewModel(
 
     fun updateQuestion(value: String) { _state.value = _state.value.copy(question = value.take(500)) }
 
+    fun analyzeOnDevice() {
+        val state = _state.value
+        val session = state.session ?: return
+        if (session.mode != RunMode.ONLINE || session.analysis != null ||
+            state.pending != null || state.phase != LensPhase.CONFIRM) return
+        gateway.cancel(GatewayScope.OBSERVATION)
+        _state.value = state.copy(session = session.copy(mode = RunMode.LOCAL), message = null, error = null)
+        startAnalysis()
+    }
+
     fun startAnalysis() {
         val session = _state.value.session ?: return
         if (_state.value.phase == LensPhase.ANALYZING || _state.value.pending != null) return
         beginOperation(session)
-        if (session.mode == RunMode.DEMO) {
+        if (session.mode != RunMode.ONLINE) {
             performAnalysis(session, null)
         } else {
             when (val prepared = online?.prepareAnalysis(session)) {
@@ -131,7 +142,7 @@ class LensViewModel(
         val current = _state.value
         val session = current.session ?: return
         val question = current.question.trim()
-        if (session.analysis == null || question.isEmpty() || current.phase == LensPhase.ASKING || current.pending != null) return
+        if (session.mode == RunMode.LOCAL || session.analysis == null || question.isEmpty() || current.phase == LensPhase.ASKING || current.pending != null) return
         beginOperation(session)
         if (session.mode == RunMode.DEMO) performAsk(session, question, null)
         else when (val prepared = online?.prepareQuestion(session, question)) {
@@ -170,6 +181,19 @@ class LensViewModel(
         val stamp = stamp(session, request)
         _state.value = _state.value.copy(phase = LensPhase.ANALYZING, error = null)
         activeJob = viewModelScope.launch {
+            if (session.mode == RunMode.LOCAL) {
+                val result = local.recognize(session.draftMediaId)
+                if (!accepts(stamp)) return@launch
+                when (result) {
+                    is Outcome.Error -> fail(result.reason)
+                    is Outcome.Success -> {
+                        val observation = session.copy(analysis = result.value.analysis, evolution = result.value.evolution)
+                        if (!observation.isComplete()) fail(Failure.INVALID_RESPONSE)
+                        else _state.value = _state.value.copy(session = observation, phase = LensPhase.RESULT, error = null)
+                    }
+                }
+                return@launch
+            }
             val result = if (request == null) mock.analyze(session) else awaitGateway { online!!.analyze(session, request) }
             if (!accepts(stamp)) return@launch
             when (result) {

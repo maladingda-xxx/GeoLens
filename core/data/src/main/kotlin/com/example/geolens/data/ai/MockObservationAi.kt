@@ -23,22 +23,18 @@ class MockObservationAi(context: Context) : ExplorationAi {
     }
 
     override suspend fun analyze(session: ObservationSession): Outcome<Analysis> {
-        if (session.mode != RunMode.DEMO) return Outcome.Error(Failure.INVALID_INPUT)
+        if (session.mode != RunMode.DEMO || session.inputKind != InputKind.SAMPLE) return Outcome.Error(Failure.INVALID_INPUT)
         delay(650)
         val entry = session.fixtureId?.let { id -> entries.firstOrNull { it.id == id } }
-            ?: entries.first() // Own photos use an explicitly disclosed walkthrough, not a classification.
-        val ownPhoto = session.inputKind != InputKind.SAMPLE
-        return Outcome.Success(entry.analysis.copy(
-            title = if (ownPhoto) "自选照片 · 流程演示" else entry.analysis.title,
-            uncertainty = if (ownPhoto) "以下内容只是固定演示，未读取或分析这张照片的内容。${entry.analysis.uncertainty}" else entry.analysis.uncertainty,
-        ))
+            ?: return Outcome.Error(Failure.INVALID_INPUT)
+        return Outcome.Success(entry.analysis)
     }
 
     override suspend fun ask(session: ObservationSession, question: String): Outcome<QuestionTurn> {
         val clean = question.trim()
-        if (clean.length !in 1..500 || session.mode != RunMode.DEMO) return Outcome.Error(Failure.INVALID_INPUT)
+        if (clean.length !in 1..500 || session.mode != RunMode.DEMO || session.inputKind != InputKind.SAMPLE) return Outcome.Error(Failure.INVALID_INPUT)
         delay(550)
-        val entry = session.fixtureId?.let { id -> entries.firstOrNull { it.id == id } } ?: entries.first()
+        val entry = session.fixtureId?.let { id -> entries.firstOrNull { it.id == id } } ?: return Outcome.Error(Failure.INVALID_INPUT)
         val answer = entry.answers.firstOrNull { clean.contains(it.keyword) }
             ?: entry.answers[session.turns.size % entry.answers.size]
         val turn = QuestionTurn(session.turns.size, clean, answer.text, answer.uncertainty, Source.MOCK)

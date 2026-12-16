@@ -30,5 +30,5 @@ data class Discovery(
     val evolution: Evolution?,
     val location: DiscoveryLocation?,
 ) {
-    val source: Source get() = if (mode == RunMode.DEMO) Source.MOCK else Source.ONLINE
+    val source: Source get() = mode.source
 }

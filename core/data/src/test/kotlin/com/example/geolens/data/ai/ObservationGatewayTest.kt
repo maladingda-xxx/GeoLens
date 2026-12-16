@@ -26,6 +26,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNotNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -41,9 +42,10 @@ class ObservationGatewayTest {
         useHttps(HandshakeCertificates.Builder().heldCertificate(certificate).build().sslSocketFactory(), false)
         protocols = listOf(Protocol.HTTP_1_1); start()
     }
+    private var deadline = 5000L
     private val session = GatewaySession(GatewayTransport(
         clientBuilder = { OkHttpClient.Builder().sslSocketFactory(trust.sslSocketFactory(), trust.trustManager).protocols(listOf(Protocol.HTTP_1_1)) },
-        timeoutMillis = { 500 },
+        timeoutMillis = { deadline },
     )).apply { configureReceiver(server.url("/gateway/").toString()); setMode(RunMode.ONLINE) }
     private lateinit var drafts: DraftMedia
     private val gateway by lazy { ObservationGateway(drafts, session) }
@@ -113,16 +115,21 @@ class ObservationGatewayTest {
         assertEquals(Outcome.Error(Failure.INVALID_RESPONSE), gateway.analyze(observation, redirect))
         assertEquals(1, server.requestCount)
 
+        deadline = 500L
         val slow = gateway.prepareAnalysis(observation).value()
         session.authorize(slow).value()
         server.enqueue(MockResponse().setBody(envelope(slow, analysisJson())).setBodyDelay(2, TimeUnit.SECONDS))
         assertEquals(Outcome.Error(Failure.TIMEOUT), gateway.analyze(observation, slow))
 
+        deadline = 5000L
+        // Drain the redirect and timed-out calls so cancellation waits for its own request.
+        repeat(2) { assertNotNull(server.takeRequest(2, TimeUnit.SECONDS)) }
         val cancelled = gateway.prepareAnalysis(observation).value()
         session.authorize(cancelled).value()
         server.enqueue(MockResponse().setBody(envelope(cancelled, analysisJson())).setBodyDelay(2, TimeUnit.SECONDS))
         val response = async { gateway.analyze(observation, cancelled) }
-        withContext(Dispatchers.IO) { server.takeRequest(2, TimeUnit.SECONDS) }
+        val received = withContext(Dispatchers.IO) { server.takeRequest(2, TimeUnit.SECONDS) }
+        assertTrue(requireNotNull(received).body.readUtf8().contains(cancelled.requestId.toString()))
         session.cancel(GatewayScope.OBSERVATION)
         response.join()
         assertTrue(response.isCancelled)

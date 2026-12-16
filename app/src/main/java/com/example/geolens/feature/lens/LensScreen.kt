@@ -58,8 +58,8 @@ fun LensScreen(
     val pickPhoto = rememberPhotoPicker(viewModel::selectPhoto, viewModel::selectionCancelled)
     val otherMission = missionId != null && session != null && session.originMissionId != missionId
     val report = session?.analysis != null
-    val mock = session?.let { it.mode == RunMode.DEMO } ?:
-        (graph.gateway.currentMode() != RunMode.ONLINE || graph.gateway.configuredReceiver() == null)
+    val source = session?.source ?: if (graph.gateway.currentMode() == RunMode.ONLINE &&
+        graph.gateway.configuredReceiver() != null) Source.ONLINE else Source.LOCAL
     key(report, session?.id) {
         BoxWithConstraints(modifier.background(ViewfinderInk)) {
             val maxPanel = (maxHeight - WindowInsets.statusBars.asPaddingValues().calculateTopPadding()).coerceAtLeast(1.dp)
@@ -75,7 +75,7 @@ fun LensScreen(
                 }
             }
             if (report) {
-                FieldPanel(112.dp, maxHeight * .58f, maxHeight, backdrop = { frame ->
+                FieldPanel(112.dp, maxHeight * .62f, maxHeight, backdrop = { frame ->
                     FieldImage(state.previewFile, "观察照片", frame,
                         scale = androidx.compose.ui.layout.ContentScale.Fit)
                 }) {
@@ -89,7 +89,7 @@ fun LensScreen(
                         { session?.let(onTimeline) }, { session?.let(onSave) })
                 }
             } else {
-                LensCapturePane(state, maxPanel, mock, capturing, onClose = onBack ?: onClose,
+                LensCapturePane(state, maxPanel, source, capturing, onClose = onBack ?: onClose,
                     mission = missionId != null, status = status,
                     cameraPreview = {
                         if (cameraAllowed) CameraPreview(controller, Modifier.matchParentSize(), viewModel::reportInputFailure)
@@ -101,7 +101,7 @@ fun LensScreen(
                                 verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)) {
                                 Glyph(Mark.Focus, 42.dp, Color.White)
                                 Text("自然镜头", style = type.headlineMedium, color = Paper)
-                                Note("仅在取景时使用相机，也可以选择相册或样例。", color = Paper)
+                                Note("仅在取景时使用相机，也可以选择相册。", color = Paper)
                                 Action("开启相机", { permission.launch(Manifest.permission.CAMERA) },
                                     color = Paper, ink = Night, expand = false)
                             }
@@ -121,7 +121,7 @@ fun LensScreen(
                             }, onError = { capturing = false; viewModel.reportInputFailure(it) })
                         }
                     }, onImport = pickPhoto, onSample = { showSamples = true },
-                    onConfirm = viewModel::startAnalysis, onRechoose = viewModel::reset,
+                    onConfirm = viewModel::startAnalysis, onLocal = viewModel::analyzeOnDevice, onRechoose = viewModel::reset,
                     onCancel = { viewModel.cancelOperation() })
             }
         }
@@ -136,7 +136,7 @@ fun LensScreen(
             "未保存的照片和问答将被清除，已存入图鉴的内容会保留。", "重新取景", "保留当前观察",
             { viewModel.reset(); rechoose = false }, ::stay)
     }
-    if (showSamples) {
+    if (showSamples && com.example.geolens.BuildConfig.LAB) {
         AlertDialog(onDismissRequest = { showSamples = false }, title = { Text("野外样例", style = type.headlineSmall) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {

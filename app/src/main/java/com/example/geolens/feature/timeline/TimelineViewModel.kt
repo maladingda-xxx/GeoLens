@@ -50,6 +50,7 @@ class TimelineViewModel(
             }
             return
         }
+        session?.evolution?.let { _state.value = TimelineUiState(evolution = it); return }
         val localId = sampleId ?: session?.fixtureId?.takeIf { it == "landform" }?.let { "river-valley" }
         if (localId != null) {
             val sample = catalog.sample(localId)

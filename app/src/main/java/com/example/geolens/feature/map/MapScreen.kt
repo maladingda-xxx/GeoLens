@@ -1,6 +1,9 @@
 package com.example.geolens.feature.map
 
 import android.Manifest
+import com.example.geolens.data.preferences.PreferencesStore
+import com.example.geolens.feature.explore.PositionStatus
+import com.example.geolens.feature.explore.distanceLabel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalDensity
@@ -25,38 +28,76 @@ import com.example.geolens.ui.*
 import com.example.geolens.ui.theme.*
 
 @Composable
-fun MapScreen(viewModel: MapViewModel, onDiscovery: (RecordId) -> Unit, modifier: Modifier, dock: Dp, museum: MuseumViewModel) {
+fun MapScreen(viewModel: MapViewModel, preferences: PreferencesStore, onDiscovery: (RecordId) -> Unit, modifier: Modifier, dock: Dp, museum: MuseumViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = androidx.compose.ui.platform.LocalContext.current
     val permissions = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (it[Manifest.permission.ACCESS_FINE_LOCATION] == true) viewModel.startRecording()
         else viewModel.reportDenied()
     }
     val readLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        if (it.values.any { granted -> granted }) viewModel.locateOnce() else viewModel.reportDenied()
+        if (it.values.any { granted -> granted }) viewModel.locateOnce(recenter = true) else viewModel.clearPosition(Failure.DENIED)
     }
+    var online by remember { mutableStateOf(preferences.onlineMap()) }
+    var amap by remember { mutableStateOf(amapAvailable && preferences.amapEnabled()) }
+    var consent by remember { mutableStateOf(false) }
+    fun changeMap(useOnline: Boolean, useAmap: Boolean) {
+        if (amap && !useAmap) revokeMapConsent(context)
+        preferences.onlineMap(useOnline, useAmap)
+        amap = useAmap
+        online = useOnline && !useAmap
+        consent = false
+    }
+    if (consent) MapConsent(
+        onAmap = { changeMap(true, true) },
+        onOsm = { changeMap(true, false) },
+        onDismiss = { consent = false }
+    )
     val idle = state.phase == RecordingPhase.IDLE
     BoxWithConstraints(modifier) {
         val available = maxHeight - dock
         val middle = (190.dp * LocalDensity.current.fontScale.coerceAtLeast(1f)).coerceAtMost(available * .54f)
-        FieldMapCanvas(state, onDiscovery, museum, Modifier.fillMaxSize().padding(bottom = (dock + middle - 32.dp).coerceAtLeast(0.dp)))
-        Row(Modifier.statusBarsPadding().padding(horizontal = gutter, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Title("地图")
-                Note("本地示意图 · 请勿用于导航", color = palette.onSurface)
-            }
-            Surface(shape = CircleShape, shadowElevation = 4.dp, color = palette.surface.copy(.94f)) {
-                IconButton({ readLocation.launch(permissions) }, enabled = !state.locating,
-                    modifier = Modifier.semantics { contentDescription = if (state.locating) "定位中" else "定位一次" }) {
-                    Glyph(Mark.Locate, 23.dp, palette.onSurface, filled = true)
+        if (!amap) {
+            FieldMapCanvas(state, onDiscovery, museum, Modifier.fillMaxSize().padding(bottom = (dock + middle - 32.dp).coerceAtLeast(0.dp)), online)
+            Row(Modifier.statusBarsPadding().padding(horizontal = gutter, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).padding(end = 8.dp).background(palette.surface.copy(.94f), MaterialTheme.shapes.medium).padding(horizontal = 12.dp).padding(bottom = 6.dp)) {
+                    val uri = androidx.compose.ui.platform.LocalUriHandler.current
+                    Link(if (online) "切换离线" else "加载在线底图", {
+                        if (online) changeMap(false, false) else consent = true
+                    }, Mark.Layers)
+                    if (online && amapAvailable) Link("使用高德地图", { consent = true }, Mark.Map)
+                    if (online) Text("© OpenStreetMap contributors", style = type.labelMedium,
+                        modifier = Modifier.clickable { runCatching { uri.openUri("https://www.openstreetmap.org/copyright") } }.padding(bottom = 8.dp))
+                    else Note("离线概览 · 联网可查看街道", color = palette.onSurface)
+                    state.park?.let { park ->
+                        Link(park.name + " · 退出查看", { viewModel.focusPark(null) }, Mark.Pin)
+                    }
+                    if (state.locating) Note("正在定位…")
+                    else if (state.positionError != null) PositionStatus(state)
+                    else if (state.current == null && state.park == null) {
+                        Link("定位到我", { readLocation.launch(permissions) }, Mark.Locate)
+                    }
+                }
+                Surface(shape = CircleShape, shadowElevation = 4.dp, color = palette.surface.copy(.94f)) {
+                    IconButton({ readLocation.launch(permissions) }, enabled = !state.locating,
+                        modifier = Modifier.semantics { contentDescription = if (state.locating) "定位中" else "定位一次" }) {
+                        Glyph(Mark.Locate, 23.dp, palette.onSurface, filled = true)
+                    }
                 }
             }
         }
         val panelKey = Triple(state.selectedTrackId, state.recordingId, state.error)
-        key(panelKey) {
+        key(amap) {
             FieldPanel(82.dp, middle, available - WindowInsets.statusBars.asPaddingValues().calculateTopPadding() - 14.dp, dock,
-                initial = if (state.error != null) 2 else 1) {
+                initial = if (state.error != null) 2 else 1, resetKey = panelKey,
+                backdrop = if (!amap) null else { frame ->
+                    AmapPane(state, museum, onDiscovery, onPark = viewModel::focusPark,
+                        locate = { readLocation.launch(permissions) },
+                        offline = { changeMap(false, false) },
+                        modifier = frame.padding(bottom = 24.dp))
+                }) {
                 Text(if (idle) "步行路线" else if (state.phase == RecordingPhase.PAUSED) "路线已暂停" else "正在记录",
                     style = type.headlineSmall)
                 if (state.points.isNotEmpty()) {
@@ -70,7 +111,6 @@ fun MapScreen(viewModel: MapViewModel, onDiscovery: (RecordId) -> Unit, modifier
                 state.error?.let { Notice(it.fieldMessage, true) }
                 if (state.error == Failure.DENIED) PermissionSettings()
                 if (state.error == Failure.LOCATION_DISABLED) {
-                    val context = androidx.compose.ui.platform.LocalContext.current
                     Link("打开定位设置", {
                         context.startActivity(android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS))
                     }, Mark.Settings)
@@ -88,6 +128,13 @@ fun MapScreen(viewModel: MapViewModel, onDiscovery: (RecordId) -> Unit, modifier
                 }
                 Note("双指缩放，拖动平移。步行记录在离开应用时自动暂停。", Modifier.padding(top = 22.dp))
                 HorizontalDivider()
+                state.current?.coordinates?.let { origin ->
+                    PositionStatus(state)
+                    state.park?.let { Note(it.name + " · 距你" + it.distanceLabel(origin)) }
+                    com.example.geolens.feature.explore.AreaTools(origin)
+                }
+                Note("绿点为 UNESCO 世界地质公园参考点，点按可查阅资料。仅作探索参考。")
+                if (!online && !amap) Note("Natural Earth 陆地和水系概览。放大至街区时仅显示坐标网格与标记。")
                 Heading("沿途发现")
                 if (state.discoveries.isEmpty()) Note("保存到图鉴时，可以选择附上当前位置。")
                 state.discoveries.forEach { discovery ->
@@ -100,11 +147,19 @@ fun MapScreen(viewModel: MapViewModel, onDiscovery: (RecordId) -> Unit, modifier
                 Heading("历史路线")
                 val history = state.tracks.filter { it.id != state.recordingId }
                 if (history.isEmpty()) Note("记录一次步行，就能在这里回看路线。")
+                else {
+                    val total = remember(history) { history.sumOf { routeSummary(it.validSegments).first } }
+                    Note(java.lang.String.format(java.util.Locale.CHINA, "累计 %.2f km · %d 条路线", total / 1000, history.size))
+                }
 
                 history.forEach { track ->
                     HorizontalDivider()
                     Text(track.displayName(), style = type.titleMedium)
-                    Note(if (track.hasValidRoute) "共 ${track.validSegments.size} 段" else "有效位置点不足")
+                    if (track.hasValidRoute) {
+                        val stats = remember(track) { routeSummary(track.validSegments) }
+                        Note(java.lang.String.format(java.util.Locale.CHINA, "%.2f km · %d 分钟 · %d 段",
+                            stats.first / 1000, stats.second / 60, track.validSegments.size))
+                    } else Note("有效位置点不足")
                     Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                         if (idle) Link("回看", {
                             viewModel.selectTrack(track)

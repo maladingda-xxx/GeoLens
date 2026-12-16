@@ -104,5 +104,6 @@ internal fun Location.validFix(approximate: Boolean): LocationFix? {
         latitude !in -90.0..90.0 || longitude !in -180.0..180.0 ||
         !hasAccuracy() || !accuracy.isFinite() || accuracy < 0f || time <= 0L
     ) return null
-    return LocationFix(Coordinates(latitude, longitude), accuracy, time, elapsedRealtimeNanos, approximate)
+    return LocationFix(Coordinates(latitude, longitude), accuracy, time, elapsedRealtimeNanos, approximate,
+        bearing.takeIf { !approximate && hasBearing() && it.isFinite() })
 }

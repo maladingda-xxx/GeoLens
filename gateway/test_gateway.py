@@ -37,6 +37,7 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(upstream.close)
         model = VisionModel("https://example.invalid/v1", "vision", self.token)
         model.endpoint = str(upstream.make_url("/chat/completions"))
+        self.model = model
         self.client = TestClient(TestServer(create_app(model, self.token)))
         await self.client.start_server()
         self.addAsyncCleanup(self.client.close)
@@ -53,12 +54,61 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
             form.add_field("input", json.dumps(data), content_type="application/json; charset=utf-8")
             args = {"data": form}
         headers = {"Authorization": "Bearer " + self.token} if auth else {}
+        headers.update(getattr(self, "proxy", {}))
         response = await self.client.post("/v1/" + path, headers=headers, **args)
         body = await response.json()
         self.assertEqual(status, response.status, body)
         self.assertEqual(data["requestId"], body["requestId"])
         self.assertEqual(1, body["version"])
         return body["data" if status == 200 else "error"]
+
+    async def test_managed_isolation_and_persistent_budget(self):
+        from managed import Budget
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            def ledger():
+                return Budget(folder + "/usage.db", "x"*32, minute=1, daily=2, total=2)
+            async def restart():
+                self.client = TestClient(TestServer(create_app(self.model, None, budget=ledger())))
+                await self.client.start_server()
+                self.addAsyncCleanup(self.client.close)
+            await restart()
+            await self.post(auth=False, status=401)
+            self.proxy = {"X-Real-IP": "192.0.2.1"}
+            await self.post("status", auth=False)
+            rid = str(uuid.uuid4())
+            await self.post(auth=False, requestId=rid)
+            await restart()
+            await self.post(auth=False, requestId=rid, status=409)
+            await self.post(auth=False, status=429)
+            self.proxy = {"X-Real-IP": "192.0.2.2"}
+            await self.post(auth=False)
+            self.proxy = {"X-Real-IP": "192.0.2.3"}
+            await self.post(auth=False, status=429)
+            self.assertEqual(2, len(self.calls))
+
+    async def test_managed_limits_roll_over_and_parallel_requests_cannot_overspend(self):
+        import asyncio
+        import tempfile
+        from managed import Budget
+        from contracts import Fault
+        with tempfile.TemporaryDirectory() as folder:
+            budget = Budget(folder + "/budget.db", "z"*32, minute=1, daily=2, total=10)
+            def reserve():
+                try:
+                    budget.reserve(str(uuid.uuid4()), "2001:db8:1::4")
+                    return 200
+                except Fault as error:
+                    return error.status
+            with patch("managed.time.time", return_value=100000):
+                status = await asyncio.gather(*(asyncio.to_thread(reserve) for _ in range(4)))
+                self.assertEqual([200,429,429,429], sorted(status))
+            with patch("managed.time.time", return_value=100061):
+                self.assertEqual(200, reserve())
+            with patch("managed.time.time", return_value=100125):
+                self.assertEqual(429, reserve())
+            with patch("managed.time.time", return_value=186400):
+                self.assertEqual(200, reserve())
 
     async def test_check_and_rejections_never_call_model(self):
         self.assertTrue((await self.post("status"))["ready"])
@@ -107,6 +157,9 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
                       history=[{"question": "之前的问题", "answer": "简答"}], question="还有什么线索？")
         self.assertEqual(self.reply, await self.post("observations/ask", **fields))
         self.assertIn("之前的问题", str(self.calls[-1]))
+        fields["question"] = "这是否是沉积岩？"
+        await self.post("observations/ask", **fields)
+        self.assertIn("Sedimentary Rocks", str(self.calls[-1]))
         fields["history"] *= 9
         await self.post("observations/ask", status=400, **fields)
 
@@ -120,7 +173,7 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_evolution_evidence(self):
         fields = dict(context={"category": "LANDFORM", "clues": ["谷地"]},
-                      factCatalogVersion="2026.12", allowedFactIds=["uplift.erosion"])
+                      factCatalogVersion="2026.12.1", allowedFactIds=["uplift.erosion"])
         self.reply = {"insufficient": True}
         self.assertEqual("INSUFFICIENT_EVIDENCE",
                          (await self.post("evolutions/generate", status=422, **fields))["code"])
@@ -130,6 +183,9 @@ class GatewayTests(unittest.IsolatedAsyncioTestCase):
         stages = (await self.post("evolutions/generate", **fields))["stages"]
         self.assertEqual([0, 1, 2], [s["order"] for s in stages])
         self.assertIsNone(stages[0]["age"])
+        self.reply["stages"][0]["reconstruction"] = "这张照片拍摄地形成于1.2亿年前"
+        await self.post("evolutions/generate", status=502, **fields)
+        self.reply["stages"][0]["reconstruction"] = "可能受侵蚀"
         self.reply["stages"][0]["factIds"] = ["tectonic.plates"]
         await self.post("evolutions/generate", status=502, **fields)
 

@@ -2,7 +2,7 @@
   "version": 1,
   "samples": [
     {
-      "id": "river-valley", "title": "河谷：从沉积到流水雕刻", "asset": "mock/landform.jpg",
+      "id": "river-valley", "title": "河谷：从沉积到流水雕刻",
       "stages": [
         {"order": 0, "name": "物质在低处汇聚", "sceneCue": "DEPOSITION", "age": null, "reconstruction": "假设这里曾存在汇水低地，泥沙可能逐渐堆积。此句不是对该地点历史的鉴定。", "factIds": ["strata.superposition"]},
         {"order": 1, "name": "地形高差形成", "sceneCue": "LIFT", "age": null, "reconstruction": "示意构造活动或区域抬升提供高差；所选照片不能证明这一具体过程。", "factIds": ["tectonic.plates"]},
@@ -11,7 +11,7 @@
       ]
     },
     {
-      "id": "plateau-edge", "title": "台地边缘：抬升后的差异侵蚀", "asset": "mock/rock.jpg",
+      "id": "plateau-edge", "title": "台地边缘：抬升后的差异侵蚀",
       "stages": [
         {"order": 0, "name": "层状物质形成", "sceneCue": "DEPOSITION", "age": null, "reconstruction": "把剖面色带假设为不同时期沉积物，并未据此判断真实岩性。", "factIds": ["strata.superposition"]},
         {"order": 1, "name": "区域抬升", "sceneCue": "LIFT", "age": null, "reconstruction": "示意台地被抬升到较高位置；真实原因需要区域构造资料。", "factIds": ["tectonic.plates"]},

@@ -212,15 +212,27 @@ fun DiscoveryDetailScreen(
                         animate(drag, 0f, animationSpec = spring(.88f, 640f)) { value, _ -> drag = value }
                     }
                 }).clip(MaterialTheme.shapes.medium))
-        Note(current.date())
-        MuseumStatus(state, viewModel)
-        Action(if (current.favorite) "取消收藏" else "加入收藏", { viewModel.toggleFavorite(current) },
-            mark = Mark.Star, secondary = true)
-        Report(current.analysis)
-        current.evolution?.let { evolution ->
-            Action("重看地球时光机 · ${evolution.stages.size} 个阶段", { onTimeline(evolution) }, mark = Mark.Layers)
+        var preview by remember(id) { mutableStateOf(false) }
+        if (preview) {
+            val file by produceState<java.io.File?>(null, id) { value = viewModel.mediaFile(current) }
+            PosterPreview(current.analysis, file) { preview = false }
         }
-        if (current.location != null) Action("在地图中查看", onMap, mark = Mark.Pin, secondary = true)
+        MuseumStatus(state, viewModel)
+        Report(current.analysis) {
+            current.evolution?.let { evolution ->
+                Action("重看地球时光机 · ${evolution.stages.size} 个阶段", { onTimeline(evolution) }, mark = Mark.Layers)
+            }
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Link(if (current.favorite) "取消收藏" else "加入收藏", { viewModel.toggleFavorite(current) }, Mark.Star)
+                Link("分享发现", { preview = true }, Mark.Share)
+            }
+            Note(current.date())
+        }
+        current.location?.let { location ->
+            Action("在地图中查看", onMap, mark = Mark.Pin, secondary = true)
+            if (current.source != com.example.geolens.domain.Source.MOCK)
+                com.example.geolens.feature.explore.ParkGuide(com.example.geolens.domain.Coordinates(location.latitude, location.longitude))
+        }
         if (current.turns.isNotEmpty()) Heading("观察问答")
         Questions(current.turns)
         HorizontalDivider()

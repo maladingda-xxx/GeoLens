@@ -1,5 +1,6 @@
 """GeoLens wire types. Match Kotlin String.length, including surrogate pairs."""
 import json
+import re
 from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID
@@ -28,7 +29,7 @@ Short = text(80)
 Note = text(500)
 Category = Literal["ROCK", "PLANT", "FOSSIL", "LANDFORM", "UNKNOWN"]
 Clues = Annotated[list[Note], Field(min_length=1, max_length=6)]
-ASSETS = Path(__file__).resolve().parents[1] / "core/data/src/main/assets/mock"
+ASSETS = Path(__file__).resolve().parents[1] / "core/data/src/main/assets/field"
 FACTS = decode((ASSETS / "facts.json").read_bytes())
 TEMPLATES = {t["id"]: t for t in decode((ASSETS / "mission_templates.json").read_bytes())["templates"]
              if t["category"] is not None}  # Exclude the demo-only task.
@@ -114,14 +115,21 @@ class Stage(Strict):
     factIds: list[Short] = Field(max_length=16)
 
 
+AGE_CLAIM = re.compile(r"(?:[0-9一二三四五六七八九十百千万亿]+(?:[.．][0-9]+)?\s*(?:[万亿千百]*年|Ma\b|Ga\b|Myr\b))", re.I)
+
+
 class Evolution(Strict):
     title: Short
     stages: list[Stage] = Field(min_length=3, max_length=8)
 
     def result(self, request):
         data = self.model_dump()
+        if AGE_CLAIM.search(self.title):
+            raise ValueError("unsupported date")
         catalog = request.catalog()
         for index, stage in enumerate(data["stages"]):
+            if AGE_CLAIM.search(stage["name"]) or AGE_CLAIM.search(stage["reconstruction"] or ""):
+                raise ValueError("unsupported date")
             if not stage["reconstruction"] and not stage["factIds"]:
                 raise ValueError("empty stage")
             if not set(stage["factIds"]).issubset(catalog):

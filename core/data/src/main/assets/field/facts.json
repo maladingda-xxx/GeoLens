@@ -1,0 +1,77 @@
+{
+  "version": "2026.12.1",
+  "facts": [
+    {
+      "id": "strata.superposition",
+      "sourceTitle": "USGS · Geologic Time: Relative Time Scale",
+      "reference": "https://pubs.usgs.gov/gip/geotime/relative.html",
+      "statement": "在未受扰动的沉积层序中，下部先沉积，向上逐层变年轻；多数岩层不能仅凭层序确定精确沉积速率。"
+    },
+    {
+      "id": "uplift.erosion",
+      "sourceTitle": "USGS · Geologic Time: Relative Time Scale",
+      "reference": "https://pubs.usgs.gov/gip/geotime/relative.html",
+      "statement": "地表抬升后，侵蚀可作用于高地，岩石碎屑被搬运并在低地再沉积。这是对一般机制的概括。"
+    },
+    {
+      "id": "tectonic.plates",
+      "sourceTitle": "NPS · Plate Tectonics & Our National Parks",
+      "reference": "https://www.nps.gov/subjects/geology/plate-tectonics.htm",
+      "statement": "岩石圈由相互运动的刚性板块组成，板块运动能够塑造山脉、谷地和海岸等地貌。"
+    },
+    {
+      "id": "rock.types",
+      "sourceTitle": "NPS · Rocks",
+      "reference": "https://www.nps.gov/subjects/geology/rocks.htm",
+      "statement": "矿物组成、颗粒形状及颗粒之间的接触方式都可以提供岩石形成过程的线索。"
+    },
+    {
+      "id": "rock.sedimentary",
+      "sourceTitle": "NPS · Sedimentary Rocks",
+      "reference": "https://www.nps.gov/subjects/geology/sedimentary.htm",
+      "statement": "沉积下来的碎屑在埋藏后可经压实、胶结形成沉积岩。"
+    },
+    {
+      "id": "rock.igneous",
+      "sourceTitle": "NPS · Igneous Rocks",
+      "reference": "https://www.nps.gov/subjects/geology/igneous.htm",
+      "statement": "熔融物质冷却并凝固可以形成岩浆岩。"
+    },
+    {
+      "id": "rock.metamorphic",
+      "sourceTitle": "NPS · Metamorphic Rocks",
+      "reference": "https://www.nps.gov/subjects/geology/metamorphic.htm",
+      "statement": "热和压力能够改变原有岩石的矿物和结构，形成变质岩。"
+    },
+    {
+      "id": "karst.dissolve",
+      "sourceTitle": "NPS · Karst Landscapes",
+      "reference": "https://www.nps.gov/subjects/caves/karst-landscapes.htm",
+      "statement": "可溶性基岩受到溶蚀后，可能出现落水洞、洞穴或地下河等岩溶现象。"
+    },
+    {
+      "id": "river.example",
+      "sourceTitle": "NPS · Grand Canyon · Geologic Formations",
+      "reference": "https://www.nps.gov/grca/learn/nature/geologicformations.htm",
+      "statement": "美国大峡谷是河流切入高原的实例。科罗拉多河切过高原上的岩层，形成峡谷。"
+    },
+    {
+      "id": "fern.sori",
+      "sourceTitle": "NPS · Ferns",
+      "reference": "https://home.nps.gov/mabi/learn/nature/ferns.htm",
+      "statement": "成熟蕨类叶片背面有时能看到成组的小褐点，可能是与孢子繁殖有关的孢子囊群。"
+    },
+    {
+      "id": "fossil.traces",
+      "sourceTitle": "NPS · What is a Fossil?",
+      "reference": "https://www.nps.gov/subjects/fossils/what-is-a-fossil.htm",
+      "statement": "化石既可能是生物的遗体，也可能是生物活动留下的痕迹，如足迹或爬痕。"
+    },
+    {
+      "id": "dune.example",
+      "sourceTitle": "NPS · Great Sand Dunes · Geology",
+      "reference": "https://www.nps.gov/grsa/learn/nature/geology.htm",
+      "statement": "美国大沙丘国家公园的沙丘由流水、风力和丰富的沉积物共同塑造。"
+    }
+  ]
+}

@@ -73,7 +73,7 @@ fun GeoLensRoot(graph: AppGraph, modifier: Modifier = Modifier) {
         save = { it.encode() }, restore = { NavState.restore(it) },
     )) { mutableStateOf(NavState.start()) }
     val lensVm: LensViewModel = viewModel(key = "lens", factory = SimpleFactory {
-        LensViewModel(StoreLensImageInput(graph.draftImages), graph.draftImages, graph.mockAi, graph.onlineAi, graph.gateway)
+        LensViewModel(StoreLensImageInput(graph.draftImages), graph.draftImages, graph.mockAi, graph.onlineAi, graph.gateway, graph.localAi)
     })
     val museumVm: MuseumViewModel = viewModel(key = "museum", factory = SimpleFactory { MuseumViewModel(graph.discoveries) })
     val exploreVm: ExploreViewModel = viewModel(key = "explore", factory = SimpleFactory {
@@ -143,8 +143,15 @@ fun GeoLensRoot(graph: AppGraph, modifier: Modifier = Modifier) {
             }
         }
         val root = (active as? Route.Root)?.tab
+        if (root == Tab.MAP || (root == Tab.EXPLORE && !com.example.geolens.BuildConfig.LAB)) {
+            androidx.lifecycle.compose.LifecycleResumeEffect(root) {
+                mapVm.refreshIfPermitted()
+                onPauseOrDispose { }
+            }
+        }
         val camera = (root == Tab.LENS || active is Route.LensForMission) && lensState.session?.analysis == null
-        val hideBar = camera && mapState.phase == RecordingPhase.IDLE
+        val timeline = active is Route.SampleTimeline || active is Route.SessionTimeline || active is Route.SavedTimeline
+        val hideBar = (camera || timeline) && mapState.phase == RecordingPhase.IDLE
         val immersive = camera || root == Tab.EXPLORE || root == Tab.MAP
         val leaveCamera = { selectTab(returnTab) }
         val drag = remember(active) { Animatable(0f) }
@@ -220,8 +227,11 @@ fun GeoLensRoot(graph: AppGraph, modifier: Modifier = Modifier) {
                         is Route.Root -> when (route.tab) {
                             Tab.EXPLORE -> ExploreScreen(exploreVm, openLens, museum, tasks,
                                 { nav = nav.open(Route.SampleTimeline(it)) }, achievements, contentModifier,
-                                inset, museumVm) { nav = nav.open(Route.Discovery(it)) }
-                            Tab.MAP -> MapScreen(mapVm, onDiscovery = { nav = nav.open(Route.MapDiscovery(it)) },
+                                inset, museumVm, mapVm, { park ->
+                                    mapVm.focusPark(park)
+                                    selectTab(Tab.MAP)
+                                }) { nav = nav.open(Route.Discovery(it)) }
+                            Tab.MAP -> MapScreen(mapVm, graph.preferences, onDiscovery = { nav = nav.open(Route.MapDiscovery(it)) },
                                 modifier = contentModifier, dock = inset, museum = museumVm)
                             Tab.LENS -> LensScreen(graph, lensVm,
                                 onTimeline = { nav = nav.open(Route.SessionTimeline(it.id)) },
@@ -304,11 +314,19 @@ private fun TimelineHost(
     })
     val timelineState by vm.state.collectAsStateWithLifecycle()
     val lensVm: LensViewModel = viewModel(key = "lens", factory = SimpleFactory {
-        LensViewModel(StoreLensImageInput(graph.draftImages), graph.draftImages, graph.mockAi, graph.onlineAi, graph.gateway)
+        LensViewModel(StoreLensImageInput(graph.draftImages), graph.draftImages, graph.mockAi, graph.onlineAi, graph.gateway, graph.localAi)
     })
     LaunchedEffect(timelineState.evolution, session) {
         val evolution = timelineState.evolution
         if (session != null && evolution != null) lensVm.attachEvolution(evolution)
     }
-    TimelineScreen(vm, onBack, modifier)
+    val photo by produceState<java.io.File?>(null, key) {
+        if (session != null) {
+            value = (graph.draftImages.findDraft(session.draftMediaId) as? Outcome.Success)?.value
+        } else if (savedId != null) {
+            val record = (graph.discoveries.get(savedId) as? Outcome.Success)?.value
+            value = record?.let { graph.discoveries.mediaFile(it.mediaId) }
+        }
+    }
+    TimelineScreen(vm, onBack, modifier, photo)
 }

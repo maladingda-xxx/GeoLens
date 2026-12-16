@@ -41,12 +41,13 @@ class AppGraph(
     val discoveries: DiscoveryRepository by lazy { DiscoveryRepository(database, archiveMedia, clock) }
     val location: CurrentLocationReader by lazy { CurrentLocationReader(appContext) }
     val locationFeed: ForegroundLocationFeed by lazy { ForegroundLocationFeed(appContext) }
-    val preferences: PreferencesStore by lazy { PreferencesStore(appContext) }
+    val preferences: PreferencesStore by lazy { PreferencesStore(appContext, BuildConfig.SERVICE_URL.ifEmpty { null }) }
     val localMissions: LocalMissionSuggestions by lazy { LocalMissionSuggestions(appContext) }
     val missions: MissionRepository by lazy { MissionRepository(database, discoveries, localMissions, clock) }
     val tracks: TrackRepository by lazy { TrackRepository(database, clock) }
     val gateway: GatewaySession by lazy(gatewayFactory)
     val mockAi: MockObservationAi by lazy { MockObservationAi(appContext) }
+    val localAi by lazy { com.example.geolens.data.ai.LocalVision(appContext, draftImages, evolutionCatalog) }
     val onlineAi: ObservationGateway by lazy { ObservationGateway(draftImages, gateway) }
     val missionGateway: MissionGateway by lazy {
         MissionGateway(gateway) {

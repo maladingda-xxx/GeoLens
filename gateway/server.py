@@ -1,4 +1,4 @@
-"""Single-user GeoLens v1 gateway. No photo files or persistent sessions."""
+"""GeoLens gateway for the private USB session and managed pilot."""
 import asyncio
 import io
 import secrets
@@ -57,8 +57,8 @@ async def read_parts(request, photo):
     return decode(parts["input"]), parts["image"]
 
 
-def create_app(model, token):
-    if not token or not token.isascii():
+def create_app(model, token, *, budget=None):
+    if budget is None and (not token or not token.isascii()):
         raise ValueError("Missing session credential")
     app = web.Application(client_max_size=IMAGE_LIMIT + INPUT_LIMIT + 8192)
     expires = time.monotonic() + 7200
@@ -66,6 +66,22 @@ def create_app(model, token):
     calls = deque()
     failures = deque()
     busy = asyncio.Semaphore(2)
+
+    def authorize(request, now):
+        if budget is not None:
+            # Only the loopback reverse proxy sets X-Real-IP, overwriting incoming values.
+            if request.remote != "127.0.0.1" or not request.headers.get("X-Real-IP"):
+                raise Fault(401, "AUTHORIZATION")
+            return
+        while failures and now - failures[0] >= 60:
+            failures.popleft()
+        if len(failures) >= 10:
+            raise Fault(429, "RATE_LIMITED")
+        if now >= expires or not secrets.compare_digest(
+            request.headers.get("Authorization", "").encode(), ("Bearer " + token).encode()
+        ):
+            failures.append(now)
+            raise Fault(401, "AUTHORIZATION")
 
     async def handle(request):
         route = request.match_info["route"]
@@ -78,20 +94,12 @@ def create_app(model, token):
                 raise Fault(400, "INVALID_INPUT")
             rid = str(UUID(str(body.get("requestId"))))
             now = time.monotonic()
-            while failures and now - failures[0] >= 60:
-                failures.popleft()
-            if len(failures) >= 10:
-                raise Fault(429, "RATE_LIMITED")
-            if now >= expires or not secrets.compare_digest(
-                request.headers.get("Authorization", "").encode(), ("Bearer " + token).encode()
-            ):
-                failures.append(now)
-                raise Fault(401, "AUTHORIZATION")
+            authorize(request, now)
             fields = ROUTES[route].model_validate(body)
             if route == "status":
                 result = {"ready": True}
             else:
-                if rid in seen:
+                if budget is None and rid in seen:
                     raise Fault(409, "DUPLICATE")
                 while calls and now - calls[0] >= 60:
                     calls.popleft()
@@ -99,10 +107,13 @@ def create_app(model, token):
                     raise Fault(429, "RATE_LIMITED")
                 if isinstance(fields, Evolve) and fields.context.category not in ("ROCK", "FOSSIL", "LANDFORM"):
                     raise Fault(422, "INSUFFICIENT_EVIDENCE")
-                seen.add(rid)
-                calls.append(now)
                 async with busy:
+                    if budget is None:
+                        seen.add(rid)
+                        calls.append(now)
                     image = await asyncio.to_thread(sanitize, raw) if raw is not None else None
+                    if budget is not None:
+                        await asyncio.to_thread(budget.reserve, rid, request.headers["X-Real-IP"])
                     result = await model.infer(fields, image)
             status, code, payload = 200, "OK", {"data": result}
         except Fault as exc:

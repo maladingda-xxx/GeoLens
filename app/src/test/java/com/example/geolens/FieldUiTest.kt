@@ -41,10 +41,21 @@ class FieldUiTest {
         assertEquals(0.0 to 0L, routeSummary(emptyList()))
     }
 
+    @Test fun panMaintainsMercatorScaleAndWrapsAtTheDateLine() {
+        val start = MapProjection(0.0, 179.0, .001f)
+        val moved = start.shifted(-start.east(-179.0), start.north(60.0))
+        assertEquals(0f, moved.east(-179.0), .01f)
+        assertEquals(0f, moved.north(60.0), .01f)
+        assertEquals(.002f, moved.scale, .000001f)
+        assertEquals(start.world, moved.world, .01)
+    }
+
     @Test fun projectionUsesSameScaleForMarkerAndRuler() {
         val projection = MapProjection(0.0, 0.0, 2f)
         assertEquals(222.64f, projection.east(.001), .01f)
-        assertEquals(221.08f, projection.north(.001), .01f)
+        assertEquals(222.64f, projection.north(.001), .01f)
+        assertEquals(222.64f, MapProjection(0.0, 179.999, 1f).east(-179.999), .01f)
+        assertTrue(projection.north(90.0).isFinite())
         assertEquals(0f, projection.east(0.0), 0f)
     }
 }

@@ -19,6 +19,22 @@ build/
 out/
 *.class
 *.log
+.kotlin/
+
+# Local secrets and environment overrides
 .env*
+!.env.example
 /gateway/.local/
+
+# Python tooling (gateway/)
 __pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# OS metadata
+Thumbs.db
+desktop.ini

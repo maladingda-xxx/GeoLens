@@ -1,0 +1,8 @@
+{$GEOLENS_HOST} {
+    request_body {
+        max_size 2400KB
+    }
+    reverse_proxy /v1/* 127.0.0.1:8090 {
+        header_up X-Real-IP {remote_host}
+    }
+}

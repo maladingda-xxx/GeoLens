@@ -108,6 +108,36 @@ class DiscoveryRepository(
         ), mediaCreated = created))
     }
 
+    internal suspend fun insertMissing(rows: List<Pair<Discovery, File>>): Int = mediaMutex.withLock {
+        val created = mutableListOf<String>()
+        try {
+            val pending = dao.pendingMedia().toSet()
+            val missing = rows.filter { dao.find(it.first.id.toString()) == null }
+            for ((row, file) in missing) {
+                check(row.mediaId !in pending && media.open(row.mediaId) == null)
+                check(media.archive(file, row.id) is Outcome.Success)
+                created += row.mediaId
+            }
+            database.withTransaction {
+                for ((row, _) in missing) {
+                    val id = row.id.toString()
+                    dao.insert(DiscoveryRecord(id, id, row.category.name, row.mode.name, row.favorite,
+                        row.discoveredAt, clock.now(), SnapshotCodec.encodeAnalysis(row.analysis),
+                        row.evolution?.let(SnapshotCodec::encodeEvolution)))
+                    if (row.turns.isNotEmpty()) dao.insertTurns(row.turns.map {
+                        DiscoveryTurnRecord(id, it.ordinal, it.question, it.answer, it.uncertainty)
+                    })
+                }
+            }
+            missing.size
+        } catch (error: Exception) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                for (id in created) if (dao.find(id) == null) media.delete(id)
+            }
+            throw error
+        }
+    }
+
     suspend fun setFavorite(id: RecordId, favorite: Boolean): Outcome<Unit> = try {
         dao.setFavorite(id.toString(), favorite); Outcome.Success(Unit)
     } catch (_: Exception) { Outcome.Error(Failure.STORAGE) }
@@ -161,7 +191,7 @@ class DiscoveryRepository(
         val record = row.discovery
         val analysis = SnapshotCodec.decodeAnalysis(record.analysisSnapshot) ?: return null
         val mode = RunMode.valueOf(record.mode)
-        val expected = if (mode == RunMode.DEMO) Source.MOCK else Source.ONLINE
+        val expected = mode.source
         if (analysis.source != expected || analysis.category.name != record.category) return null
         val evolution = record.evolutionSnapshot?.let { snapshot ->
             SnapshotCodec.decodeEvolution(snapshot) ?: return null

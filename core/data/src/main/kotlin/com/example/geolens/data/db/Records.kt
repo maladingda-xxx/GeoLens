@@ -9,8 +9,8 @@ import androidx.room.PrimaryKey
 // Wall-clock timestamps are UTC epoch milliseconds; elapsedNanos is monotonic sampling time.
 
 /**
- * The repository validates category and mode (DEMO or ONLINE), and keeps them consistent with
- * the analysis snapshot, whose source is MOCK or ONLINE. Each snapshot is a local JSON object
+ * The repository validates category and mode (DEMO, LOCAL or ONLINE), and keeps them consistent with
+ * the analysis snapshot, whose source is MOCK, LOCAL or ONLINE. Each snapshot is a local JSON object
  * with its own schemaVersion; evolutionSnapshot is null until there is a complete evolution.
  *
  * The location fields must be either all null or all present. The repository checks consent,

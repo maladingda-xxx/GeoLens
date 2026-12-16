@@ -20,14 +20,14 @@ fun interface UtcClock {
     }
 }
 
-enum class Source { MOCK, ONLINE }
-enum class RunMode { DEMO, ONLINE }
+enum class Source { MOCK, ONLINE, LOCAL }
+enum class RunMode(val source: Source) { DEMO(Source.MOCK), ONLINE(Source.ONLINE), LOCAL(Source.LOCAL) }
 
 enum class Failure {
     CANCELLED, DENIED, LOCATION_DISABLED, LOCATION_UNAVAILABLE, TIMEOUT,
     INVALID_IMAGE, IMAGE_TOO_LARGE, STORAGE, CAMERA_UNAVAILABLE, NOT_FOUND, INVALID_INPUT, BUSY,
     NOT_CONFIGURED, CONSENT_REQUIRED, AUTHORIZATION, RATE_LIMITED,
-    INSUFFICIENT_EVIDENCE, INVALID_RESPONSE, NETWORK,
+    LOCAL_MODEL, INSUFFICIENT_EVIDENCE, INVALID_RESPONSE, NETWORK,
 }
 
 sealed interface Outcome<out T> {
@@ -62,6 +62,7 @@ data class LocationFix(
     val recordedAt: UtcMillis,
     val elapsedNanos: Long,
     val approximate: Boolean,
+    val bearingDegrees: Float? = null,
 ) {
     init {
         require(accuracyMeters.isFinite() && accuracyMeters >= 0 && elapsedNanos >= 0)

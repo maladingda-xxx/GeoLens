@@ -40,6 +40,10 @@ enum class Mark(val path: String) {
     Info("M12 2a10 10 0 1 1 0 20a10 10 0 1 1 0 -20 M12 11v5 M12 7v.5"),
     Layers("M2 8l10 -5 10 5 -10 5z M2 12l10 5 10 -5 M2 16l10 5 10 -5"),
     Focus("M9 3H3v6 M15 3h6v6 M3 15v6h6 M21 15v6h-6 M12 8a4 4 0 1 1 0 8a4 4 0 1 1 0 -8"),
+    Share("M12 15V2M7 7l5 -5 5 5M5 10H3v11h18V10h-2"),
+    Play("M6 3l14 9 -14 9z"),
+    Pause("M8 4v16M16 4v16"),
+    Compare("M12 2v20M8 5H3v14h5M16 5h5v14h-5"),
     Trash("M3 6h18 M9 6V3h6v3 M6 6l1 15h10l1 -15 M10 10v7 M14 10v7"),
 }
 

@@ -42,11 +42,22 @@ fun ProfileScreen(viewModel: ProfileViewModel, stats: NotebookStats, onMuseum: (
                 Column {
                     Text("野外手记", style = type.titleLarge)
                     Note(if (state.configured && state.preferences.mode == RunMode.ONLINE) "在线观察 · 发送前逐次确认"
-                        else "本地演示 · 不会联网")
+                        else "本机识别 · 照片不上传")
                 }
             }
             Spacer(Modifier.height(14.dp))
             Notebook(stats, onMuseum, onTasks)
+            if (stats.saved > 0) {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val summary = "我在 GeoLens 探索了 ${stats.days} 天，记录了 ${stats.saved} 条发现，覆盖 ${stats.categories} 个自然类别，完成 ${stats.completed} 个任务。"
+                Spacer(Modifier.height(12.dp))
+                Note(summary)
+                Link("分享足迹摘要", {
+                    val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+                        .setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, summary)
+                    context.startActivity(android.content.Intent.createChooser(send, "分享足迹摘要"))
+                }, Mark.Share)
+            }
         }
         Group {
             IndexRow(Mark.Book, "自然图鉴", null) { onMuseum(false) }
@@ -100,12 +111,17 @@ fun SettingsScreen(viewModel: ProfileViewModel, onBack: () -> Unit, modifier: Mo
         ToggleRow("减少动态效果", state.preferences.reduceMotion, onChange = viewModel::setReduceMotion)
         HorizontalDivider()
         Heading("自然识别")
-        ToggleRow("使用在线服务", online) { viewModel.setMode(if (it) RunMode.ONLINE else RunMode.DEMO) }
-        if (!online) Note("当前为本地演示，不会联网。")
-        if (online) {
+        ToggleRow("使用在线服务", online) { viewModel.setMode(if (it) RunMode.ONLINE else RunMode.LOCAL) }
+        if (!online) Note("本机 AI 可离线初步识别自然景观和常见物体。在线服务可进一步分析并追问。")
+        if (online && com.example.geolens.BuildConfig.SERVICE_URL.isNotEmpty()) {
+            Note("由 GeoLens 提供在线分析、追问和地貌推演。每次发送前都可以取消。")
+            Link(if (state.checking) "正在检查…" else "检查连接", { if (state.canCheck) viewModel.checkConnection() })
+            state.message?.let { Notice(it) }
+            state.error?.let { Notice(it.fieldMessage, true) }
+        } else if (online) {
             Heading("连接方式")
             val direct = state.preferences.usePersonalKey
-            Action("百炼 · 使用个人 API Key", { viewModel.choosePersonalKey(true) }, secondary = !direct, enabled = !state.checking)
+            Action("使用个人 API Key", { viewModel.choosePersonalKey(true) }, secondary = !direct, enabled = !state.checking)
             Action("自建网关", { viewModel.choosePersonalKey(false) }, secondary = direct, enabled = !state.checking)
             if (direct) {
                 PersonalKeySettings(state.configured, viewModel::applyPersonalKey, viewModel::clearPersonalKey)
@@ -113,13 +129,14 @@ fun SettingsScreen(viewModel: ProfileViewModel, onBack: () -> Unit, modifier: Mo
             state.message?.let { Notice(it, mark = Mark.Check) }
             state.error?.let { error ->
                 Notice(if (direct && error == Failure.INVALID_INPUT)
-                    "请输入有效的百炼 API Key。" else error.fieldMessage, true)
+                    "请粘贴完整的按量付费 API Key。输入框接受千问 AI 平台或阿里云百炼北京地域的密钥。" else error.fieldMessage, true)
             }
         }
         HorizontalDivider()
         Heading("隐私与本地记录")
         Notice("只有确认后才发送去除原始信息的照片副本。附上地点、记录路线和在线发送分别授权。", mark = Mark.Shield)
-        Note("图鉴保存在应用的私有空间，不参与云备份。删除发现请在图鉴中确认，相册原图会保留。上传同意和实时定位不会长期保存。")
+        Note("图鉴保存在应用的私有空间，不参与系统自动备份。删除发现请在图鉴中确认，相册原图会保留。上传同意和实时定位不会长期保存。")
+        TransferPanel()
         PermissionSettings()
     }
 }
@@ -128,12 +145,12 @@ fun SettingsScreen(viewModel: ProfileViewModel, onBack: () -> Unit, modifier: Mo
 private fun PersonalKeySettings(active: Boolean, onApply: (String) -> Boolean, onClear: () -> Unit) {
     var key by remember { mutableStateOf("") }
     val focus = LocalFocusManager.current
-    Note("使用阿里云百炼北京地域的按量付费 API Key。确认发送后，百炼会处理内容，费用计入你的模型账户。")
-    Note(if (active) "API Key 已启用。应用进程结束后需重新输入。" else "输入 Key 开启真实识别。Key 仅在本次运行中保留。")
+    Note("支持千问 AI 平台（sk-ws-）和阿里云百炼北京地域的按量付费 API Key。调用费用计入你的模型账户。")
+    Note(if (active) "API Key 已启用。应用进程结束后需重新输入。" else "请粘贴创建时显示的完整 Key。Key 仅在本次运行中保留。")
     OutlinedTextField(key, { key = it.take(256) }, Modifier.fillMaxWidth(), singleLine = true,
-        label = { Text("百炼 API Key") }, visualTransformation = PasswordVisualTransformation(),
+        label = { Text("按量付费 API Key") }, visualTransformation = PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
-    Action(if (active) "更新 API Key" else "启用百炼识别", {
+    Action(if (active) "更新 API Key" else "启用在线识别", {
         if (onApply(key)) {
             key = ""
             focus.clearFocus()
@@ -170,7 +187,7 @@ fun AchievementsScreen(state: ProfileUiState, onBack: () -> Unit, modifier: Modi
             Text("探索足迹", style = type.displaySmall)
             Text("已达成 ${state.achievements.count { it.achieved }} 项成就", style = type.labelLarge)
         }
-        Note("只统计关联真实在线发现的正式任务。演示任务和演示发现不计入成就。")
+        Note("只统计关联真实发现的正式任务。演示任务和演示发现不计入成就。")
         if (state.achievements.isEmpty()) Skeleton("正在读取进度…")
         state.achievements.forEach { item ->
             HorizontalDivider(Modifier.padding(vertical = 8.dp))

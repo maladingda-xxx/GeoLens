@@ -89,7 +89,7 @@ class ProfileViewModel(
             }
             is Outcome.Success -> {
                 _state.value = state.copy(configured = true, error = null,
-                    message = "已启用百炼识别。可拍摄或导入新照片，验证 Key 和模型权限。")
+                    message = "已启用在线识别。可拍摄或导入新照片，验证 Key 和模型权限。")
                 true
             }
         }

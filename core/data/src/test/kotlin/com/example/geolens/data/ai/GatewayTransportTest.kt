@@ -59,6 +59,25 @@ class GatewayTransportTest {
         assertEquals(Outcome.Error(Failure.NOT_CONFIGURED), session.setBearerToken(request.receiver, "expired-token"))
     }
 
+    @Test fun `pay as you go keys select their own receiver and discard prior consent`() = runBlocking {
+        val session = GatewaySession(GatewayTransport(clientBuilder = { error("Unexpected gateway client") }))
+        session.usePersonalKey("sk-example-test-key").value()
+        val previous = session.authorized(GatewayOperation.ANALYZE)
+        assertEquals("https://dashscope.aliyuncs.com/compatible-mode/v1/", previous.receiver.root)
+
+        session.usePersonalKey("sk-ws-fixture.example_test").value()
+        val current = session.configuredReceiver()!!
+        assertEquals("https://maas.qianwenaiapi.com/compatible-mode/v1/", current.root)
+        assertEquals("千问 AI 平台", current.directServiceName)
+        assertEquals(Outcome.Error(Failure.CONSENT_REQUIRED), session.authorize(previous))
+        assertEquals(Outcome.Error(Failure.CONSENT_REQUIRED), session.send(previous, previous.input()))
+
+        for (invalid in listOf("sk-ws-fixture.****test", "sk-ws-short", "sk-sp-example-test-key")) {
+            assertEquals(Outcome.Error(Failure.INVALID_INPUT), session.usePersonalKey(invalid))
+            assertEquals(current, session.configuredReceiver())
+        }
+    }
+
     @Test fun `explicit connection check sends no media and leaves photo consent intact`() = runBlocking {
         HttpsGateway().use { gateway ->
             val session = gateway.session()
@@ -81,7 +100,7 @@ class GatewayTransportTest {
             val endpoint = gateway.server.url("/compatible-mode/v1/").toString()
             val receiver = GatewayReceiver.parse(endpoint, true)!!
             val session = gateway.session()
-            val key = "sk-local-test-key"
+            val key = "sk-ws-fixture.example_test"
             session.activateModel(receiver, key).value()
             val id = newId()
             session.setScope(GatewayScope.OBSERVATION, id)

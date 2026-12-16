@@ -49,18 +49,20 @@ class ExploreViewModel(
             missions.observe().collect { _state.value = _state.value.copy(progress = it, missionsReady = true, achievements = achievements(it)) }
         }
         viewModelScope.launch {
-            discoveries.observe().collect { _state.value = _state.value.copy(savedDiscoveries = it, notebookReady = true) }
+            discoveries.observe().collect { _state.value = _state.value.copy(savedDiscoveries = if (com.example.geolens.BuildConfig.LAB) it else it.filter { row -> row.source != com.example.geolens.domain.Source.MOCK }, notebookReady = true) }
         }
     }
 
     fun refreshSuggestions() {
         viewModelScope.launch {
             val prefs = preferences.read()
-            val all = discoveries.observe().first()
+            val all = discoveries.observe().first().filter { it.source != com.example.geolens.domain.Source.MOCK }.take(30)
             val counts = all.groupBy { it.category }.mapValues { it.value.size }
             val region = false // Location is only used online after separate consent; local suggestions stay conservative.
             _state.value = _state.value.copy(
-                suggestions = localSuggestions.suggest(prefs.interests, counts, region),
+                suggestions = localSuggestions.suggest(prefs.interests, counts, region, com.example.geolens.BuildConfig.LAB,
+                    java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR),
+                    _state.value.progress.filterNot { it.completed }.map { it.mission.template.templateId }.toSet()),
                 interests = prefs.interests,
                 onlineAvailable = gateway.configuredReceiver() != null && gateway.currentMode() == RunMode.ONLINE,
             )

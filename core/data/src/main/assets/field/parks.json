@@ -1,0 +1,2977 @@
+{
+  "source": "UNESCO Global Geoparks, EG0001, 2026-11-17",
+  "url": "https://data.unesco.org/explore/dataset/eg0001/",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "changes": "Selected fields, adapted names, added keyword index from descriptions",
+  "parks": [
+    {
+      "name": "Adamello-Brenta",
+      "english": "Adamello-Brenta",
+      "link": "https://www.unesco.org/en/iggp/adamello-brenta-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "冰川",
+        "洞穴"
+      ],
+      "lon": 10.776,
+      "lat": 46.156
+    },
+    {
+      "name": "Algarvensis",
+      "english": "Algarvensis",
+      "link": "https://www.unesco.org/en/iggp/algarvensis-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "石灰岩",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": -8.2363,
+      "lat": 37.1643
+    },
+    {
+      "name": "阿拉善沙漠",
+      "english": "Alxa Desert",
+      "link": "https://www.unesco.org/en/iggp/alxa-desert-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "沙丘",
+        "构造运动"
+      ],
+      "lon": 102.289,
+      "lat": 40.278
+    },
+    {
+      "name": "Apuan Alps",
+      "english": "Apuan Alps",
+      "link": "https://www.unesco.org/en/iggp/apuan-alps-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "洞穴"
+      ],
+      "lon": 10.251,
+      "lat": 44.067
+    },
+    {
+      "name": "Araripe",
+      "english": "Araripe",
+      "link": "https://www.unesco.org/en/iggp/araripe-unesco-global-geopark",
+      "tags": [
+        "砂岩",
+        "化石",
+        "沉积岩"
+      ],
+      "lon": -39.467,
+      "lat": -7.284
+    },
+    {
+      "name": "Aras",
+      "english": "Aras",
+      "link": "https://www.unesco.org/en/iggp/aras-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "砂岩",
+        "化石"
+      ],
+      "lon": 45.887,
+      "lat": 38.828
+    },
+    {
+      "name": "Armorique",
+      "english": "Armorique",
+      "link": "https://www.unesco.org/en/iggp/armorique-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": -4.087,
+      "lat": 48.349
+    },
+    {
+      "name": "Arouca",
+      "english": "Arouca",
+      "link": "https://www.unesco.org/en/iggp/arouca-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "化石",
+        "洞穴",
+        "瀑布"
+      ],
+      "lon": -8.256,
+      "lat": 40.928
+    },
+    {
+      "name": "Arran",
+      "english": "Arran",
+      "link": "https://www.unesco.org/en/iggp/arran-unesco-global-geopark",
+      "tags": [
+        "冰川",
+        "变质岩",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": -5.23,
+      "lat": 55.57
+    },
+    {
+      "name": "阿尔山",
+      "english": "Arxan",
+      "link": "https://www.unesco.org/en/iggp/arxan-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "玄武岩"
+      ],
+      "lon": 120.145,
+      "lat": 47.258
+    },
+    {
+      "name": "Aso",
+      "english": "Aso",
+      "link": "https://www.unesco.org/en/iggp/aso-unesco-global-geopark",
+      "tags": [
+        "火山"
+      ],
+      "lon": 131.098,
+      "lat": 32.96
+    },
+    {
+      "name": "Aspromonte",
+      "english": "Aspromonte",
+      "link": "https://www.unesco.org/en/iggp/aspromonte-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "峡谷",
+        "瀑布",
+        "变质岩",
+        "构造运动"
+      ],
+      "lon": 16.003,
+      "lat": 38.183
+    },
+    {
+      "name": "Azores",
+      "english": "Azores",
+      "link": "https://www.unesco.org/en/iggp/azores-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "化石"
+      ],
+      "lon": -28.995,
+      "lat": 38.636
+    },
+    {
+      "name": "Bakony–Balaton",
+      "english": "Bakony–Balaton",
+      "link": "https://www.unesco.org/en/iggp/bakony-balaton-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "火山",
+        "砂岩",
+        "石灰岩",
+        "玄武岩",
+        "洞穴",
+        "沉积岩"
+      ],
+      "lon": 17.696,
+      "lat": 47.049
+    },
+    {
+      "name": "Basque Coast",
+      "english": "Basque Coast",
+      "link": "https://www.unesco.org/en/iggp/basque-coast-unesco-global-geopark",
+      "tags": [
+        "石灰岩"
+      ],
+      "lon": -2.33,
+      "lat": 43.272
+    },
+    {
+      "name": "Batur",
+      "english": "Batur",
+      "link": "https://www.unesco.org/en/iggp/batur-unesco-global-geopark",
+      "tags": [
+        "火山"
+      ],
+      "lon": 115.343,
+      "lat": -8.247
+    },
+    {
+      "name": "Beaujolais",
+      "english": "Beaujolais",
+      "link": "https://www.unesco.org/en/iggp/beaujolais-unesco-global-geopark",
+      "tags": [
+        "变质岩",
+        "沉积岩"
+      ],
+      "lon": 4.532,
+      "lat": 46.056
+    },
+    {
+      "name": "Beigua",
+      "english": "Beigua",
+      "link": "https://www.unesco.org/en/iggp/beigua-unesco-global-geopark",
+      "tags": [
+        "冰川",
+        "峡谷",
+        "变质岩"
+      ],
+      "lon": 8.605,
+      "lat": 44.466
+    },
+    {
+      "name": "Belitong",
+      "english": "Belitong",
+      "link": "https://www.unesco.org/en/iggp/belitong-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "化石",
+        "构造运动"
+      ],
+      "lon": 108.001,
+      "lat": -2.983
+    },
+    {
+      "name": "Bergstraße-Odenwald",
+      "english": "Bergstraße-Odenwald",
+      "link": "https://www.unesco.org/en/iggp/bergstrasse-odenwald-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "化石",
+        "构造运动"
+      ],
+      "lon": 8.927,
+      "lat": 49.636
+    },
+    {
+      "name": "Biokovo-Imotski Lakes",
+      "english": "Biokovo-Imotski Lakes",
+      "link": "https://www.unesco.org/en/iggp/biokovo-imotski-lakes-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "洞穴"
+      ],
+      "lon": 17.111,
+      "lat": 43.385
+    },
+    {
+      "name": "Black country",
+      "english": "Black country",
+      "link": "https://www.unesco.org/en/iggp/black-country-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "石灰岩"
+      ],
+      "lon": -2.08,
+      "lat": 52.517
+    },
+    {
+      "name": "Bohemian Paradise",
+      "english": "Bohemian Paradise",
+      "link": "https://www.unesco.org/en/iggp/bohemian-paradise-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "砂岩",
+        "瀑布"
+      ],
+      "lon": 15.285,
+      "lat": 50.549
+    },
+    {
+      "name": "Bohol Island",
+      "english": "Bohol Island",
+      "link": "https://www.unesco.org/en/iggp/bohol-island-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "火山",
+        "砂岩",
+        "石灰岩",
+        "玄武岩",
+        "构造运动"
+      ],
+      "lon": 124.168,
+      "lat": 9.88
+    },
+    {
+      "name": "Burren and Cliffs of Moher",
+      "english": "Burren and Cliffs of Moher",
+      "link": "https://www.unesco.org/en/iggp/burren-and-cliffs-moher-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "砂岩",
+        "冰川",
+        "石灰岩",
+        "洞穴"
+      ],
+      "lon": -9.16,
+      "lat": 53.048
+    },
+    {
+      "name": "Buzău Land",
+      "english": "Buzău Land",
+      "link": "https://www.unesco.org/en/iggp/buzau-land-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "化石",
+        "洞穴",
+        "峡谷"
+      ],
+      "lon": 26.614,
+      "lat": 45.432
+    },
+    {
+      "name": "Bükk Region",
+      "english": "Bükk Region",
+      "link": "https://www.unesco.org/en/iggp/bukk-region-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "火山",
+        "石灰岩",
+        "玄武岩",
+        "洞穴",
+        "沉积岩"
+      ],
+      "lon": 20.44,
+      "lat": 48.021
+    },
+    {
+      "name": "Cabo Ortegal",
+      "english": "Cabo Ortegal",
+      "link": "https://www.unesco.org/en/iggp/cabo-ortegal-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "火山",
+        "冰川",
+        "瀑布",
+        "构造运动"
+      ],
+      "lon": -7.972,
+      "lat": 43.635
+    },
+    {
+      "name": "Cabo de Gata-Níjar",
+      "english": "Cabo de Gata-Níjar",
+      "link": "https://www.unesco.org/en/iggp/cabo-de-gata-nijar-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "化石",
+        "沙丘",
+        "构造运动"
+      ],
+      "lon": -2.08,
+      "lat": 36.872
+    },
+    {
+      "name": "Calatrava Volcanoes. Ciudad Real",
+      "english": "Calatrava Volcanoes. Ciudad Real",
+      "link": "https://www.unesco.org/en/iggp/calatrava-volcanoes-ciudad-real-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "化石"
+      ],
+      "lon": -4.188,
+      "lat": 38.827
+    },
+    {
+      "name": "Causses de Quercy",
+      "english": "Causses de Quercy",
+      "link": "https://www.unesco.org/en/iggp/causses-de-quercy-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "化石",
+        "石灰岩",
+        "洞穴",
+        "峡谷",
+        "构造运动"
+      ],
+      "lon": 1.695,
+      "lat": 44.563
+    },
+    {
+      "name": "Caçapava",
+      "english": "Caçapava",
+      "link": "https://www.unesco.org/en/iggp/cacapava-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "砂岩",
+        "洞穴",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": -53.487,
+      "lat": -30.574
+    },
+    {
+      "name": "Central Catalonia",
+      "english": "Central Catalonia",
+      "link": "https://www.unesco.org/en/iggp/central-catalonia-unesco-global-geopark",
+      "tags": [
+        "洞穴",
+        "构造运动"
+      ],
+      "lon": 1.855,
+      "lat": 41.783
+    },
+    {
+      "name": "Chablais",
+      "english": "Chablais",
+      "link": "https://www.unesco.org/en/iggp/chablais-unesco-global-geopark",
+      "tags": [
+        "冰川"
+      ],
+      "lon": 6.571,
+      "lat": 46.276
+    },
+    {
+      "name": "常山",
+      "english": "Changshan",
+      "link": "https://www.unesco.org/en/iggp/changshan-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "构造运动"
+      ],
+      "lon": 118.5951,
+      "lat": 28.5685
+    },
+    {
+      "name": "Chelmos Vouraikos",
+      "english": "Chelmos Vouraikos",
+      "link": "https://www.unesco.org/en/iggp/chelmos-vouraikos-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "构造运动"
+      ],
+      "lon": 22.154,
+      "lat": 37.978
+    },
+    {
+      "name": "Cheongsong",
+      "english": "Cheongsong",
+      "link": "https://www.unesco.org/en/iggp/cheongsong-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "变质岩",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 129.054,
+      "lat": 36.367
+    },
+    {
+      "name": "Cilento, Vallo di Diano e Alburni",
+      "english": "Cilento, Vallo di Diano e Alburni",
+      "link": "https://www.unesco.org/en/iggp/cilento-vallo-di-diano-e-alburni-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "洞穴"
+      ],
+      "lon": 15.313,
+      "lat": 40.285
+    },
+    {
+      "name": "Ciletuh - Palabuhanratu",
+      "english": "Ciletuh - Palabuhanratu",
+      "link": "https://www.unesco.org/en/iggp/ciletuh-palabuhanratu-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "砂岩",
+        "瀑布",
+        "构造运动"
+      ],
+      "lon": 106.525,
+      "lat": -7.11
+    },
+    {
+      "name": "Cliffs of Fundy",
+      "english": "Cliffs of Fundy",
+      "link": "https://www.unesco.org/en/iggp/cliffs-fundy-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "砂岩",
+        "玄武岩",
+        "构造运动"
+      ],
+      "lon": -64.212,
+      "lat": 45.416
+    },
+    {
+      "name": "Colca y Volcanes de Andagua",
+      "english": "Colca y Volcanes de Andagua",
+      "link": "https://www.unesco.org/en/iggp/colca-y-volcanes-de-andagua-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "峡谷"
+      ],
+      "lon": -72.1625,
+      "lat": -15.4625
+    },
+    {
+      "name": "Comarca Minera",
+      "english": "Comarca Minera",
+      "link": "https://www.unesco.org/en/iggp/comarca-minera-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "玄武岩"
+      ],
+      "lon": -98.622,
+      "lat": 20.168
+    },
+    {
+      "name": "Copper Coast",
+      "english": "Copper Coast",
+      "link": "https://www.unesco.org/en/iggp/copper-coast-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "化石",
+        "冰川",
+        "石灰岩",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": -7.325,
+      "lat": 52.157
+    },
+    {
+      "name": "Costa Quebrada",
+      "english": "Costa Quebrada",
+      "link": "https://www.unesco.org/en/iggp/costa-quebrada-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "石灰岩",
+        "洞穴",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": -3.92,
+      "lat": 43.42
+    },
+    {
+      "name": "Courel Mountains",
+      "english": "Courel Mountains",
+      "link": "https://www.unesco.org/en/iggp/courel-mountains-unesco-global-geopark",
+      "tags": [
+        "冰川",
+        "洞穴",
+        "峡谷",
+        "瀑布"
+      ],
+      "lon": -7.211,
+      "lat": 42.521
+    },
+    {
+      "name": "Cuilcagh Lakelands",
+      "english": "Cuilcagh Lakelands",
+      "link": "https://www.unesco.org/en/iggp/cuilcagh-lakelands-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "砂岩",
+        "冰川",
+        "石灰岩",
+        "洞穴",
+        "沉积岩"
+      ],
+      "lon": -7.734,
+      "lat": 54.254
+    },
+    {
+      "name": "Dahar",
+      "english": "Dahar",
+      "link": "https://www.unesco.org/en/iggp/dahar-unesco-global-geopark",
+      "tags": [
+        "化石"
+      ],
+      "lon": 10.3239,
+      "lat": 33.1428
+    },
+    {
+      "name": "Dak Nong",
+      "english": "Dak Nong",
+      "link": "https://www.unesco.org/en/iggp/dak-nong-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "洞穴",
+        "瀑布"
+      ],
+      "lon": 107.778,
+      "lat": 12.298
+    },
+    {
+      "name": "大理苍山",
+      "english": "Dali-Cangshan",
+      "link": "https://www.unesco.org/en/iggp/dali-cangshan-unesco-global-geopark",
+      "tags": [
+        "冰川",
+        "峡谷",
+        "瀑布",
+        "变质岩",
+        "构造运动"
+      ],
+      "lon": 100.116,
+      "lat": 25.769
+    },
+    {
+      "name": "丹霞山",
+      "english": "Danxiashan",
+      "link": "https://www.unesco.org/en/iggp/danxiashan-unesco-global-geopark",
+      "tags": [
+        "砂岩",
+        "瀑布"
+      ],
+      "lon": 113.698,
+      "lat": 24.969
+    },
+    {
+      "name": "Danyang",
+      "english": "Danyang",
+      "link": "https://www.unesco.org/en/iggp/danyang-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "花岗岩",
+        "砂岩",
+        "化石",
+        "石灰岩",
+        "洞穴",
+        "变质岩",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 128.43,
+      "lat": 36.98
+    },
+    {
+      "name": "De Hondsrug",
+      "english": "De Hondsrug",
+      "link": "https://www.unesco.org/en/iggp/de-hondsrug-unesco-global-geopark",
+      "tags": [
+        "冰川"
+      ],
+      "lon": 6.801,
+      "lat": 52.908
+    },
+    {
+      "name": "Discovery",
+      "english": "Discovery",
+      "link": "https://www.unesco.org/en/iggp/discovery-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "化石",
+        "冰川",
+        "洞穴"
+      ],
+      "lon": -53.309,
+      "lat": 48.455
+    },
+    {
+      "name": "Djerdap",
+      "english": "Djerdap",
+      "link": "https://www.unesco.org/en/iggp/djerdap-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "洞穴",
+        "瀑布"
+      ],
+      "lon": 22.143,
+      "lat": 44.465
+    },
+    {
+      "name": "Dong Van Karst Plateau",
+      "english": "Dong Van Karst Plateau",
+      "link": "https://www.unesco.org/en/iggp/dong-van-karst-plateau-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "化石",
+        "石灰岩",
+        "峡谷",
+        "变质岩",
+        "沉积岩"
+      ],
+      "lon": 105.198,
+      "lat": 23.125
+    },
+    {
+      "name": "敦煌",
+      "english": "Dunhuang",
+      "link": "https://www.unesco.org/en/iggp/dunhuang-unesco-global-geopark",
+      "tags": [
+        "沙丘",
+        "构造运动"
+      ],
+      "lon": 93.873,
+      "lat": 40.23
+    },
+    {
+      "name": "El Hierro",
+      "english": "El Hierro",
+      "link": "https://www.unesco.org/en/iggp/el-hierro-unesco-global-geopark",
+      "tags": [
+        "火山"
+      ],
+      "lon": -18.027,
+      "lat": 27.749
+    },
+    {
+      "name": "English Riviera",
+      "english": "English Riviera",
+      "link": "https://www.unesco.org/en/iggp/english-riviera-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "石灰岩",
+        "洞穴"
+      ],
+      "lon": -3.542,
+      "lat": 50.441
+    },
+    {
+      "name": "恩施大峡谷腾龙洞",
+      "english": "Enshi Grand Canyon-Tenglongdong Cave",
+      "link": "https://www.unesco.org/en/iggp/enshi-grand-canyon-tenglongdong-cave-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "火山",
+        "洞穴",
+        "峡谷",
+        "构造运动"
+      ],
+      "lon": 109.171,
+      "lat": 30.442
+    },
+    {
+      "name": "Estrela",
+      "english": "Estrela",
+      "link": "https://www.unesco.org/en/iggp/estrela-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "冰川"
+      ],
+      "lon": -7.551,
+      "lat": 40.425
+    },
+    {
+      "name": "Famenne-Ardenne",
+      "english": "Famenne-Ardenne",
+      "link": "https://www.unesco.org/en/iggp/famenne-ardenne-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "砂岩",
+        "石灰岩",
+        "洞穴"
+      ],
+      "lon": 5.236,
+      "lat": 50.201
+    },
+    {
+      "name": "房山",
+      "english": "Fangshan",
+      "link": "https://www.unesco.org/en/iggp/fangshan-unesco-global-geopark",
+      "tags": [
+        "岩溶"
+      ],
+      "lon": 115.703,
+      "lat": 39.737
+    },
+    {
+      "name": "Fforest Fawr",
+      "english": "Fforest Fawr",
+      "link": "https://www.unesco.org/en/iggp/fforest-fawr-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "冰川",
+        "石灰岩",
+        "洞穴",
+        "瀑布"
+      ],
+      "lon": -3.651,
+      "lat": 51.87
+    },
+    {
+      "name": "伏牛山",
+      "english": "Funiushan",
+      "link": "https://www.unesco.org/en/iggp/funiushan-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "花岗岩",
+        "化石",
+        "石灰岩",
+        "洞穴",
+        "构造运动"
+      ],
+      "lon": 111.797,
+      "lat": 33.576
+    },
+    {
+      "name": "Gea Norvegica",
+      "english": "Gea Norvegica",
+      "link": "https://www.unesco.org/en/iggp/gea-norvegica-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "冰川",
+        "石灰岩",
+        "构造运动"
+      ],
+      "lon": 9.613,
+      "lat": 59.067
+    },
+    {
+      "name": "GeoMôn",
+      "english": "GeoMôn",
+      "link": "https://www.unesco.org/en/iggp/geomon-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "化石",
+        "冰川",
+        "石灰岩",
+        "变质岩",
+        "构造运动"
+      ],
+      "lon": -4.359,
+      "lat": 53.286
+    },
+    {
+      "name": "Granada",
+      "english": "Granada",
+      "link": "https://www.unesco.org/en/iggp/granada-unesco-global-geopark",
+      "tags": [
+        "沉积岩"
+      ],
+      "lon": -2.794,
+      "lat": 37.601
+    },
+    {
+      "name": "Grevena - Kozani",
+      "english": "Grevena - Kozani",
+      "link": "https://www.unesco.org/en/iggp/grevena-kozani-unesco-global-geopark",
+      "tags": [
+        "冰川",
+        "峡谷",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 21.426,
+      "lat": 40.084
+    },
+    {
+      "name": "Grutas del Palacio",
+      "english": "Grutas del Palacio",
+      "link": "https://www.unesco.org/en/iggp/grutas-del-palacio-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "砂岩",
+        "洞穴",
+        "变质岩",
+        "沉积岩"
+      ],
+      "lon": -56.944,
+      "lat": -33.45
+    },
+    {
+      "name": "光雾山诺水河",
+      "english": "Guangwushan-Nuoshuihe",
+      "link": "https://www.unesco.org/en/iggp/guangwushan-nuoshuihe-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "花岗岩",
+        "化石",
+        "洞穴",
+        "瀑布",
+        "沉积岩"
+      ],
+      "lon": 107.006,
+      "lat": 32.525
+    },
+    {
+      "name": "Gunung Sewu",
+      "english": "Gunung Sewu",
+      "link": "https://www.unesco.org/en/iggp/gunung-sewu-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "洞穴",
+        "构造运动"
+      ],
+      "lon": 110.711,
+      "lat": -8.059
+    },
+    {
+      "name": "Gyeongbuk Donghaean",
+      "english": "Gyeongbuk Donghaean",
+      "link": "https://www.unesco.org/en/iggp/gyeongbuk-donghaean-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "火山",
+        "化石",
+        "石灰岩",
+        "洞穴",
+        "沉积岩"
+      ],
+      "lon": 129.38,
+      "lat": 36.96
+    },
+    {
+      "name": "Hakusan Tedorigawa",
+      "english": "Hakusan Tedorigawa",
+      "link": "https://www.unesco.org/en/iggp/hakusan-tedorigawa-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "化石",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 136.664,
+      "lat": 36.297
+    },
+    {
+      "name": "Hantangang",
+      "english": "Hantangang",
+      "link": "https://www.unesco.org/en/iggp/hantangang-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "火山",
+        "冰川",
+        "玄武岩",
+        "变质岩",
+        "构造运动"
+      ],
+      "lon": 127.2,
+      "lat": 38.11
+    },
+    {
+      "name": "Harz - Braunschweiger Land - Ostfalen",
+      "english": "Harz - Braunschweiger Land - Ostfalen",
+      "link": "https://www.unesco.org/en/iggp/harz-braunschweiger-land-ostfalen-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "构造运动"
+      ],
+      "lon": 10.861,
+      "lat": 51.907
+    },
+    {
+      "name": "Haute-Provence",
+      "english": "Haute-Provence",
+      "link": "https://www.unesco.org/en/iggp/haute-provence-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "冰川",
+        "石灰岩",
+        "构造运动"
+      ],
+      "lon": 6.185,
+      "lat": 44.132
+    },
+    {
+      "name": "Haţeg Country",
+      "english": "Haţeg Country",
+      "link": "https://www.unesco.org/en/iggp/hateg-country-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "冰川",
+        "变质岩",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 22.899,
+      "lat": 45.523
+    },
+    {
+      "name": "克什克腾",
+      "english": "Hexigten",
+      "link": "https://www.unesco.org/en/iggp/hexigten-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "沙丘",
+        "构造运动"
+      ],
+      "lon": 117.321,
+      "lat": 43.271
+    },
+    {
+      "name": "Holy Cross Mountains",
+      "english": "Holy Cross Mountains",
+      "link": "https://www.unesco.org/en/iggp/holy-cross-mountains-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "洞穴",
+        "构造运动"
+      ],
+      "lon": 20.509,
+      "lat": 50.794
+    },
+    {
+      "name": "香港",
+      "english": "Hong Kong",
+      "link": "https://www.unesco.org/en/iggp/hong-kong-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "火山",
+        "玄武岩",
+        "沉积岩"
+      ],
+      "lon": 114.329,
+      "lat": 22.419
+    },
+    {
+      "name": "黄冈大别山",
+      "english": "Huanggang Dabieshan",
+      "link": "https://www.unesco.org/en/iggp/huanggang-dabieshan-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "瀑布",
+        "构造运动"
+      ],
+      "lon": 115.468,
+      "lat": 30.994
+    },
+    {
+      "name": "黄山",
+      "english": "Huangshan",
+      "link": "https://www.unesco.org/en/iggp/huangshan-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "冰川",
+        "构造运动"
+      ],
+      "lon": 118.178,
+      "lat": 30.151
+    },
+    {
+      "name": "Idrija",
+      "english": "Idrija",
+      "link": "https://www.unesco.org/en/iggp/idrija-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "化石",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 14.006,
+      "lat": 45.986
+    },
+    {
+      "name": "Ijen",
+      "english": "Ijen",
+      "link": "https://www.unesco.org/en/iggp/ijen-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "石灰岩"
+      ],
+      "lon": 114.198,
+      "lat": -8.2676905
+    },
+    {
+      "name": "Imbabura",
+      "english": "Imbabura",
+      "link": "https://www.unesco.org/en/iggp/imbabura-unesco-global-geopark",
+      "tags": [
+        "火山"
+      ],
+      "lon": -78.457,
+      "lat": 0.452
+    },
+    {
+      "name": "Impact Crater Lake – Lappajärvi",
+      "english": "Impact Crater Lake – Lappajärvi",
+      "link": "https://www.unesco.org/en/iggp/impact-crater-lake-lappajarvi-unesco-global-geopark",
+      "tags": [],
+      "lon": 23.772,
+      "lat": 63.118
+    },
+    {
+      "name": "Itoigawa",
+      "english": "Itoigawa",
+      "link": "https://www.unesco.org/en/iggp/itoigawa-unesco-global-geopark",
+      "tags": [
+        "石灰岩",
+        "构造运动"
+      ],
+      "lon": 137.883,
+      "lat": 36.961
+    },
+    {
+      "name": "Izu Peninsula",
+      "english": "Izu Peninsula",
+      "link": "https://www.unesco.org/en/iggp/izu-peninsula-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "构造运动"
+      ],
+      "lon": 138.942,
+      "lat": 34.889
+    },
+    {
+      "name": "Jeju Island",
+      "english": "Jeju Island",
+      "link": "https://www.unesco.org/en/iggp/jeju-island-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "玄武岩",
+        "沉积岩"
+      ],
+      "lon": 126.533,
+      "lat": 33.362
+    },
+    {
+      "name": "Jeonbuk West Coast",
+      "english": "Jeonbuk West Coast",
+      "link": "https://www.unesco.org/en/iggp/jeonbuk-west-coast-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "化石",
+        "沉积岩"
+      ],
+      "lon": 126.494,
+      "lat": 35.568
+    },
+    {
+      "name": "镜泊湖",
+      "english": "Jingpohu",
+      "link": "https://www.unesco.org/en/iggp/jingpohu-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "火山",
+        "构造运动"
+      ],
+      "lon": 128.85,
+      "lat": 44.025
+    },
+    {
+      "name": "九华山",
+      "english": "Jiuhuashan",
+      "link": "https://www.unesco.org/en/iggp/jiuhuashan-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 117.817,
+      "lat": 30.508
+    },
+    {
+      "name": "Joyce Country and Western Lakes",
+      "english": "Joyce Country and Western Lakes",
+      "link": "https://www.unesco.org/en/iggp/joyce-country-and-western-lakes-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "化石",
+        "石灰岩",
+        "洞穴",
+        "变质岩",
+        "沉积岩"
+      ],
+      "lon": -9.459,
+      "lat": 53.563
+    },
+    {
+      "name": "坎布拉",
+      "english": "Kanbula",
+      "link": "https://www.unesco.org/en/iggp/kanbula-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "峡谷",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 101.91,
+      "lat": 35.59
+    },
+    {
+      "name": "Karawanken / Karavanke",
+      "english": "Karawanken / Karavanke",
+      "link": "https://www.unesco.org/en/iggp/karawanken/karavanke-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "冰川",
+        "石灰岩",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 14.734,
+      "lat": 46.544
+    },
+    {
+      "name": "Katla",
+      "english": "Katla",
+      "link": "https://www.unesco.org/en/iggp/katla-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "玄武岩",
+        "瀑布",
+        "构造运动"
+      ],
+      "lon": -18.689,
+      "lat": 63.952
+    },
+    {
+      "name": "Kebumen",
+      "english": "Kebumen",
+      "link": "https://www.unesco.org/en/iggp/kebumen-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "火山",
+        "化石",
+        "石灰岩",
+        "洞穴",
+        "变质岩",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 109.58,
+      "lat": -7.61
+    },
+    {
+      "name": "Kefalonia-Ithaca",
+      "english": "Kefalonia-Ithaca",
+      "link": "https://www.unesco.org/en/iggp/kefalonia-ithaca-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "构造运动"
+      ],
+      "lon": 20.583,
+      "lat": 38.273
+    },
+    {
+      "name": "可可托海",
+      "english": "Keketuohai",
+      "link": "https://www.unesco.org/en/iggp/keketuohai-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "构造运动"
+      ],
+      "lon": 89.837,
+      "lat": 47.227
+    },
+    {
+      "name": "Khorat",
+      "english": "Khorat",
+      "link": "https://www.unesco.org/en/iggp/khorat-unesco-global-geopark",
+      "tags": [
+        "砂岩",
+        "化石"
+      ],
+      "lon": 101.875,
+      "lat": 14.925
+    },
+    {
+      "name": "Kinabalu",
+      "english": "Kinabalu",
+      "link": "https://www.unesco.org/en/iggp/kinabalu-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "冰川",
+        "玄武岩",
+        "沉积岩"
+      ],
+      "lon": 116.693,
+      "lat": 6.247
+    },
+    {
+      "name": "Kula-Salihli",
+      "english": "Kula-Salihli",
+      "link": "https://www.unesco.org/en/iggp/kula-salihli-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "玄武岩",
+        "洞穴",
+        "变质岩",
+        "构造运动"
+      ],
+      "lon": 28.383,
+      "lat": 38.552
+    },
+    {
+      "name": "Kütralkura",
+      "english": "Kütralkura",
+      "link": "https://www.unesco.org/en/iggp/kutralkura-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "化石",
+        "冰川",
+        "瀑布",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": -71.704,
+      "lat": -38.778
+    },
+    {
+      "name": "Land of Extinct Volcanoes",
+      "english": "Land of Extinct Volcanoes",
+      "link": "https://www.unesco.org/en/iggp/land-extinct-volcanoes-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "化石",
+        "玄武岩",
+        "变质岩",
+        "构造运动"
+      ],
+      "lon": 16.035,
+      "lat": 50.995
+    },
+    {
+      "name": "Lang Son",
+      "english": "Lang Son",
+      "link": "https://www.unesco.org/en/iggp/lang-son-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "火山",
+        "砂岩",
+        "化石",
+        "石灰岩",
+        "洞穴",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 106.77,
+      "lat": 21.86
+    },
+    {
+      "name": "Langkawi",
+      "english": "Langkawi",
+      "link": "https://www.unesco.org/en/iggp/langkawi-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "砂岩",
+        "石灰岩",
+        "洞穴"
+      ],
+      "lon": 99.795,
+      "lat": 6.325
+    },
+    {
+      "name": "Lanzarote and Chinijo Islands",
+      "english": "Lanzarote and Chinijo Islands",
+      "link": "https://www.unesco.org/en/iggp/lanzarote-and-chinijo-islands-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "玄武岩"
+      ],
+      "lon": -13.597,
+      "lat": 29.136
+    },
+    {
+      "name": "Las Loras",
+      "english": "Las Loras",
+      "link": "https://www.unesco.org/en/iggp/las-loras-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "化石",
+        "石灰岩",
+        "峡谷",
+        "沉积岩"
+      ],
+      "lon": -4.082,
+      "lat": 42.704
+    },
+    {
+      "name": "Lauhanvuori-Hämeenkangas",
+      "english": "Lauhanvuori-Hämeenkangas",
+      "link": "https://www.unesco.org/en/iggp/lauhanvuori-hameenkangas-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "砂岩",
+        "化石",
+        "冰川",
+        "沙丘",
+        "构造运动"
+      ],
+      "lon": 22.452,
+      "lat": 62.112
+    },
+    {
+      "name": "Lavreotiki",
+      "english": "Lavreotiki",
+      "link": "https://www.unesco.org/en/iggp/lavreotiki-unesco-global-geopark",
+      "tags": [],
+      "lon": 24.014,
+      "lat": 37.752
+    },
+    {
+      "name": "雷琼",
+      "english": "Leiqiong",
+      "link": "https://www.unesco.org/en/iggp/leiqiong-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "玄武岩"
+      ],
+      "lon": 110.263,
+      "lat": 20.515
+    },
+    {
+      "name": "Lenggong",
+      "english": "Lenggong",
+      "link": "https://www.unesco.org/en/iggp/lenggong-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "火山",
+        "构造运动"
+      ],
+      "lon": 101.0934,
+      "lat": 5.2267
+    },
+    {
+      "name": "Lesvos Island",
+      "english": "Lesvos Island",
+      "link": "https://www.unesco.org/en/iggp/lesvos-island-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "火山",
+        "化石",
+        "洞穴",
+        "瀑布",
+        "变质岩",
+        "构造运动"
+      ],
+      "lon": 26.291,
+      "lat": 39.225
+    },
+    {
+      "name": "乐业凤山",
+      "english": "Leye Fengshan",
+      "link": "https://www.unesco.org/en/iggp/leye-fengshan-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "洞穴",
+        "峡谷",
+        "沉积岩"
+      ],
+      "lon": 106.776,
+      "lat": 24.633
+    },
+    {
+      "name": "临夏",
+      "english": "Linxia",
+      "link": "https://www.unesco.org/en/iggp/linxia-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 103.24,
+      "lat": 35.674
+    },
+    {
+      "name": "龙虎山",
+      "english": "Longhushan",
+      "link": "https://www.unesco.org/en/iggp/longhushan-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "洞穴",
+        "瀑布",
+        "构造运动"
+      ],
+      "lon": 117.192,
+      "lat": 28.188
+    },
+    {
+      "name": "龙岩",
+      "english": "Longyan",
+      "link": "https://www.unesco.org/en/iggp/longyan-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "火山",
+        "构造运动"
+      ],
+      "lon": 116.713,
+      "lat": 25.459
+    },
+    {
+      "name": "Luberon",
+      "english": "Luberon",
+      "link": "https://www.unesco.org/en/iggp/luberon-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "石灰岩"
+      ],
+      "lon": 5.465,
+      "lat": 43.85
+    },
+    {
+      "name": "庐山",
+      "english": "Lushan",
+      "link": "https://www.unesco.org/en/iggp/lushan-unesco-global-geopark",
+      "tags": [
+        "冰川",
+        "瀑布",
+        "构造运动"
+      ],
+      "lon": 115.968,
+      "lat": 29.511
+    },
+    {
+      "name": "Madonie",
+      "english": "Madonie",
+      "link": "https://www.unesco.org/en/iggp/madonie-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "化石",
+        "石灰岩",
+        "峡谷"
+      ],
+      "lon": 14.027,
+      "lat": 37.891
+    },
+    {
+      "name": "Maestrazgo",
+      "english": "Maestrazgo",
+      "link": "https://www.unesco.org/en/iggp/maestrazgo-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "石灰岩",
+        "洞穴"
+      ],
+      "lon": -0.527,
+      "lat": 40.638
+    },
+    {
+      "name": "Magma",
+      "english": "Magma",
+      "link": "https://www.unesco.org/en/iggp/magma-unesco-global-geopark",
+      "tags": [
+        "冰川",
+        "洞穴",
+        "构造运动"
+      ],
+      "lon": 6.381,
+      "lat": 58.495
+    },
+    {
+      "name": "Majella",
+      "english": "Majella",
+      "link": "https://www.unesco.org/en/iggp/majella-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "化石",
+        "冰川",
+        "石灰岩",
+        "洞穴"
+      ],
+      "lon": 14.058,
+      "lat": 42.054
+    },
+    {
+      "name": "Manantiales Serranos",
+      "english": "Manantiales Serranos",
+      "link": "https://www.unesco.org/en/iggp/manantiales-serranos-unesco-global-geopark",
+      "tags": [
+        "构造运动"
+      ],
+      "lon": -55.1277,
+      "lat": -34.3584
+    },
+    {
+      "name": "Maros Pangkep",
+      "english": "Maros Pangkep",
+      "link": "https://www.unesco.org/en/iggp/maros-pangkep-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "火山",
+        "洞穴",
+        "变质岩",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 119.457,
+      "lat": -4.819
+    },
+    {
+      "name": "Massif des Bauges",
+      "english": "Massif des Bauges",
+      "link": "https://www.unesco.org/en/iggp/massif-des-bauges-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "冰川",
+        "石灰岩",
+        "瀑布"
+      ],
+      "lon": 6.159,
+      "lat": 45.685
+    },
+    {
+      "name": "Merangin Jambi",
+      "english": "Merangin Jambi",
+      "link": "https://www.unesco.org/en/iggp/merangin-jambi-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "火山",
+        "化石",
+        "玄武岩",
+        "洞穴"
+      ],
+      "lon": 102.06,
+      "lat": -2.263
+    },
+    {
+      "name": "Meratus",
+      "english": "Meratus",
+      "link": "https://www.unesco.org/en/iggp/meratus-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "洞穴",
+        "瀑布",
+        "构造运动"
+      ],
+      "lon": 115.03,
+      "lat": -3.21
+    },
+    {
+      "name": "Meteora Pyli",
+      "english": "Meteora Pyli",
+      "link": "https://www.unesco.org/en/iggp/meteora-pyli-unesco-global-geopark",
+      "tags": [
+        "砂岩",
+        "变质岩",
+        "构造运动"
+      ],
+      "lon": 21.5,
+      "lat": 39.67
+    },
+    {
+      "name": "Miné-Akiyoshidai Karst Plateau",
+      "english": "Miné-Akiyoshidai Karst Plateau",
+      "link": "https://www.unesco.org/en/iggp/mine-akiyoshidai-karst-plateau-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "化石",
+        "石灰岩"
+      ],
+      "lon": 131.2525,
+      "lat": 34.2095
+    },
+    {
+      "name": "Mixteca Alta",
+      "english": "Mixteca Alta",
+      "link": "https://www.unesco.org/en/iggp/mixteca-alta-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "变质岩",
+        "构造运动"
+      ],
+      "lon": -97.333,
+      "lat": 17.545
+    },
+    {
+      "name": "Molina- Alto Tajo",
+      "english": "Molina- Alto Tajo",
+      "link": "https://www.unesco.org/en/iggp/molina-alto-tajo-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "冰川",
+        "石灰岩",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": -1.992,
+      "lat": 40.8
+    },
+    {
+      "name": "Monts d’Ardèche",
+      "english": "Monts d’Ardèche",
+      "link": "https://www.unesco.org/en/iggp/monts-dardeche-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "化石",
+        "玄武岩"
+      ],
+      "lon": 4.297,
+      "lat": 44.723
+    },
+    {
+      "name": "长白山",
+      "english": "Mount Changbaishan",
+      "link": "https://www.unesco.org/en/iggp/mount-changbaishan-unesco-global-geopark",
+      "tags": [
+        "火山"
+      ],
+      "lon": 127.915,
+      "lat": 42.042
+    },
+    {
+      "name": "昆仑山",
+      "english": "Mount Kunlun",
+      "link": "https://www.unesco.org/en/iggp/mount-kunlun-unesco-global-geopark",
+      "tags": [
+        "冰川",
+        "构造运动"
+      ],
+      "lon": 94.026,
+      "lat": 35.882
+    },
+    {
+      "name": "Mourne Gullion Strangford",
+      "english": "Mourne Gullion Strangford",
+      "link": "https://www.unesco.org/en/iggp/mourne-gullion-strangford-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "冰川"
+      ],
+      "lon": -6.338,
+      "lat": 54.176
+    },
+    {
+      "name": "Mt Paektu",
+      "english": "Mt Paektu",
+      "link": "https://www.unesco.org/en/iggp/mt-paektu-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "冰川"
+      ],
+      "lon": 128.23,
+      "lat": 41.89
+    },
+    {
+      "name": "Mt. Apoi",
+      "english": "Mt. Apoi",
+      "link": "https://www.unesco.org/en/iggp/mt-apoi-unesco-global-geopark",
+      "tags": [
+        "构造运动"
+      ],
+      "lon": 143.045,
+      "lat": 42.16
+    },
+    {
+      "name": "四姑娘山",
+      "english": "Mt. Siguniang",
+      "link": "https://www.unesco.org/en/iggp/mt-siguniang-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "构造运动"
+      ],
+      "lon": 102.5881,
+      "lat": 31.2802
+    },
+    {
+      "name": "Mudeungsan",
+      "english": "Mudeungsan",
+      "link": "https://www.unesco.org/en/iggp/mudeungsan-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "火山",
+        "砂岩",
+        "冰川",
+        "瀑布"
+      ],
+      "lon": 126.92,
+      "lat": 35.2
+    },
+    {
+      "name": "MurGeopark",
+      "english": "MurGeopark",
+      "link": "https://www.unesco.org/en/iggp/murgeopark-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "洞穴",
+        "构造运动"
+      ],
+      "lon": 16.42,
+      "lat": 40.94
+    },
+    {
+      "name": "Muroto",
+      "english": "Muroto",
+      "link": "https://www.unesco.org/en/iggp/muroto-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "洞穴",
+        "构造运动"
+      ],
+      "lon": 134.141,
+      "lat": 33.375
+    },
+    {
+      "name": "Muskauer Faltenbogen / Łuk Mużakowa",
+      "english": "Muskauer Faltenbogen / Łuk Mużakowa",
+      "link": "https://www.unesco.org/en/iggp/muskauer-faltenbogen/luk-muzakowa-unesco-global-geopark",
+      "tags": [
+        "冰川",
+        "沙丘"
+      ],
+      "lon": 14.683,
+      "lat": 51.566
+    },
+    {
+      "name": "Mëllerdall",
+      "english": "Mëllerdall",
+      "link": "https://www.unesco.org/en/iggp/mellerdall-unesco-global-geopark",
+      "tags": [
+        "砂岩",
+        "洞穴",
+        "构造运动"
+      ],
+      "lon": 6.292,
+      "lat": 49.834
+    },
+    {
+      "name": "M’Goun",
+      "english": "M’Goun",
+      "link": "https://www.unesco.org/en/iggp/mgoun-unesco-global-geopark",
+      "tags": [
+        "砂岩",
+        "石灰岩",
+        "玄武岩",
+        "瀑布"
+      ],
+      "lon": -6.273,
+      "lat": 31.857
+    },
+    {
+      "name": "Napo Sumaco",
+      "english": "Napo Sumaco",
+      "link": "https://www.unesco.org/en/iggp/napo-sumaco-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "火山",
+        "洞穴"
+      ],
+      "lon": -77.79,
+      "lat": -0.84
+    },
+    {
+      "name": "Naturtejo",
+      "english": "Naturtejo",
+      "link": "https://www.unesco.org/en/iggp/naturtejo-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "化石"
+      ],
+      "lon": -7.465,
+      "lat": 39.848
+    },
+    {
+      "name": "Ngorongoro Lengai",
+      "english": "Ngorongoro Lengai",
+      "link": "https://www.unesco.org/en/iggp/ngorongoro-lengai-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "玄武岩"
+      ],
+      "lon": 35.604,
+      "lat": -3.105
+    },
+    {
+      "name": "宁德",
+      "english": "Ningde",
+      "link": "https://www.unesco.org/en/iggp/ningde-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "火山",
+        "峡谷",
+        "瀑布",
+        "构造运动"
+      ],
+      "lon": 119.724,
+      "lat": 27.149
+    },
+    {
+      "name": "Nisyros",
+      "english": "Nisyros",
+      "link": "https://www.unesco.org/en/iggp/nisyros-unesco-global-geopark",
+      "tags": [
+        "火山"
+      ],
+      "lon": 27.1012,
+      "lat": 36.576
+    },
+    {
+      "name": "Non nuoc Cao Bang",
+      "english": "Non nuoc Cao Bang",
+      "link": "https://www.unesco.org/en/iggp/non-nuoc-cao-bang-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "洞穴",
+        "瀑布"
+      ],
+      "lon": 106.309,
+      "lat": 22.694
+    },
+    {
+      "name": "Normandie-Maine",
+      "english": "Normandie-Maine",
+      "link": "https://www.unesco.org/en/iggp/normandie-maine-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "石灰岩",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": -0.249,
+      "lat": 48.454
+    },
+    {
+      "name": "North Pennines AONB",
+      "english": "North Pennines AONB",
+      "link": "https://www.unesco.org/en/iggp/north-pennines-aonb-unesco-global-geopark",
+      "tags": [
+        "砂岩",
+        "冰川",
+        "石灰岩",
+        "瀑布"
+      ],
+      "lon": -2.27,
+      "lat": 54.718
+    },
+    {
+      "name": "North Riyadh",
+      "english": "North Riyadh",
+      "link": "https://www.unesco.org/en/iggp/north-riyadh-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "石灰岩"
+      ],
+      "lon": 45.79,
+      "lat": 25.28
+    },
+    {
+      "name": "North West Highlands",
+      "english": "North West Highlands",
+      "link": "https://www.unesco.org/en/iggp/north-west-highlands-unesco-global-geopark",
+      "tags": [
+        "砂岩",
+        "冰川",
+        "洞穴",
+        "变质岩",
+        "构造运动"
+      ],
+      "lon": -4.993,
+      "lat": 58.298
+    },
+    {
+      "name": "Novohrad-Nógrád",
+      "english": "Novohrad-Nógrád",
+      "link": "https://www.unesco.org/en/iggp/novohrad-nograd-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "化石",
+        "玄武岩",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 19.723,
+      "lat": 48.062
+    },
+    {
+      "name": "Odsherred",
+      "english": "Odsherred",
+      "link": "https://www.unesco.org/en/iggp/odsherred-unesco-global-geopark",
+      "tags": [
+        "冰川"
+      ],
+      "lon": 11.545,
+      "lat": 55.863
+    },
+    {
+      "name": "Oeste",
+      "english": "Oeste",
+      "link": "https://www.unesco.org/en/iggp/oeste-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "构造运动"
+      ],
+      "lon": -9.194,
+      "lat": 39.248
+    },
+    {
+      "name": "Oki Islands",
+      "english": "Oki Islands",
+      "link": "https://www.unesco.org/en/iggp/oki-islands-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "构造运动"
+      ],
+      "lon": 133.175,
+      "lat": 36.174
+    },
+    {
+      "name": "Ore of the Alps",
+      "english": "Ore of the Alps",
+      "link": "https://www.unesco.org/en/iggp/ore-alps-unesco-global-geopark",
+      "tags": [
+        "冰川",
+        "石灰岩",
+        "沉积岩"
+      ],
+      "lon": 13.169,
+      "lat": 47.385
+    },
+    {
+      "name": "Orígens",
+      "english": "Orígens",
+      "link": "https://www.unesco.org/en/iggp/origens-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "构造运动"
+      ],
+      "lon": 0.971,
+      "lat": 42.178
+    },
+    {
+      "name": "Papuk",
+      "english": "Papuk",
+      "link": "https://www.unesco.org/en/iggp/papuk-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "火山",
+        "化石",
+        "玄武岩",
+        "洞穴",
+        "变质岩",
+        "构造运动"
+      ],
+      "lon": 17.695,
+      "lat": 45.507
+    },
+    {
+      "name": "Percé",
+      "english": "Percé",
+      "link": "https://www.unesco.org/en/iggp/perce-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "石灰岩"
+      ],
+      "lon": -64.353,
+      "lat": 48.567
+    },
+    {
+      "name": "Platåbergens",
+      "english": "Platåbergens",
+      "link": "https://www.unesco.org/en/iggp/platabergens-unesco-global-geopark",
+      "tags": [
+        "冰川",
+        "沉积岩"
+      ],
+      "lon": 13.233,
+      "lat": 58.389
+    },
+    {
+      "name": "Pollino",
+      "english": "Pollino",
+      "link": "https://www.unesco.org/en/iggp/pollino-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "洞穴",
+        "构造运动"
+      ],
+      "lon": 16.138,
+      "lat": 39.93
+    },
+    {
+      "name": "Psiloritis",
+      "english": "Psiloritis",
+      "link": "https://www.unesco.org/en/iggp/psiloritis-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "洞穴",
+        "构造运动"
+      ],
+      "lon": 24.811,
+      "lat": 35.256
+    },
+    {
+      "name": "Qeshm Island",
+      "english": "Qeshm Island",
+      "link": "https://www.unesco.org/en/iggp/qeshm-island-unesco-global-geopark",
+      "tags": [
+        "砂岩",
+        "洞穴",
+        "峡谷",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 55.793,
+      "lat": 26.783
+    },
+    {
+      "name": "秦岭终南山",
+      "english": "Qinling Zhongnanshan",
+      "link": "https://www.unesco.org/en/iggp/qinling-zhongnanshan-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "冰川",
+        "构造运动"
+      ],
+      "lon": 108.658,
+      "lat": 33.911
+    },
+    {
+      "name": "Quarta Colônia",
+      "english": "Quarta Colônia",
+      "link": "https://www.unesco.org/en/iggp/quarta-colonia-unesco-global-geopark",
+      "tags": [
+        "砂岩",
+        "化石",
+        "玄武岩",
+        "瀑布",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": -53.35,
+      "lat": -29.585
+    },
+    {
+      "name": "Raja Ampat",
+      "english": "Raja Ampat",
+      "link": "https://www.unesco.org/en/iggp/raja-ampat-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "洞穴"
+      ],
+      "lon": 130.311,
+      "lat": -0.718
+    },
+    {
+      "name": "Reykjanes",
+      "english": "Reykjanes",
+      "link": "https://www.unesco.org/en/iggp/reykjanes-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "构造运动"
+      ],
+      "lon": -22.328,
+      "lat": 63.92
+    },
+    {
+      "name": "Ries",
+      "english": "Ries",
+      "link": "https://www.unesco.org/en/iggp/ries-unesco-global-geopark",
+      "tags": [
+        "石灰岩"
+      ],
+      "lon": 10.625,
+      "lat": 48.838
+    },
+    {
+      "name": "Rinjani-Lombok",
+      "english": "Rinjani-Lombok",
+      "link": "https://www.unesco.org/en/iggp/rinjani-lombok-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "瀑布"
+      ],
+      "lon": 116.387,
+      "lat": -8.42
+    },
+    {
+      "name": "Rio Coco",
+      "english": "Rio Coco",
+      "link": "https://www.unesco.org/en/iggp/rio-coco-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "玄武岩",
+        "峡谷",
+        "构造运动"
+      ],
+      "lon": -86.592,
+      "lat": 13.444
+    },
+    {
+      "name": "Rocca di Cerere",
+      "english": "Rocca di Cerere",
+      "link": "https://www.unesco.org/en/iggp/rocca-di-cerere-unesco-global-geopark",
+      "tags": [
+        "石灰岩",
+        "构造运动"
+      ],
+      "lon": 14.359,
+      "lat": 37.512
+    },
+    {
+      "name": "Rokua",
+      "english": "Rokua",
+      "link": "https://www.unesco.org/en/iggp/rokua-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "冰川",
+        "沙丘",
+        "构造运动"
+      ],
+      "lon": 26.648,
+      "lat": 64.559
+    },
+    {
+      "name": "Saimaa",
+      "english": "Saimaa",
+      "link": "https://www.unesco.org/en/iggp/saimaa-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "冰川"
+      ],
+      "lon": 28.057,
+      "lat": 61.434
+    },
+    {
+      "name": "Salma",
+      "english": "Salma",
+      "link": "https://www.unesco.org/en/iggp/salma-unesco-global-geopark",
+      "tags": [
+        "火山"
+      ],
+      "lon": 42.31,
+      "lat": 27.09
+    },
+    {
+      "name": "Salpausselkä",
+      "english": "Salpausselkä",
+      "link": "https://www.unesco.org/en/iggp/salpausselka-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "冰川"
+      ],
+      "lon": 25.669,
+      "lat": 61.266
+    },
+    {
+      "name": "San'in Kaigan",
+      "english": "San'in Kaigan",
+      "link": "https://www.unesco.org/en/iggp/sanin-kaigan-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "火山",
+        "玄武岩",
+        "洞穴",
+        "沙丘",
+        "沉积岩"
+      ],
+      "lon": 134.598,
+      "lat": 35.546
+    },
+    {
+      "name": "三清山",
+      "english": "Sanqingshan",
+      "link": "https://www.unesco.org/en/iggp/sanqingshan-unesco-global-geopark",
+      "tags": [
+        "花岗岩"
+      ],
+      "lon": 118.069,
+      "lat": 28.91
+    },
+    {
+      "name": "Sarawak Delta",
+      "english": "Sarawak Delta",
+      "link": "https://www.unesco.org/en/iggp/sarawak-delta-unesco-global-geopark",
+      "tags": [
+        "构造运动"
+      ],
+      "lon": 110.2675,
+      "lat": 1.4622
+    },
+    {
+      "name": "Satun",
+      "english": "Satun",
+      "link": "https://www.unesco.org/en/iggp/satun-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "火山",
+        "化石",
+        "石灰岩",
+        "洞穴",
+        "沉积岩"
+      ],
+      "lon": 99.61,
+      "lat": 6.808
+    },
+    {
+      "name": "Schelde Delta",
+      "english": "Schelde Delta",
+      "link": "https://www.unesco.org/en/iggp/schelde-delta-unesco-global-geopark",
+      "tags": [
+        "构造运动"
+      ],
+      "lon": 3.918,
+      "lat": 51.368
+    },
+    {
+      "name": "Seridó",
+      "english": "Seridó",
+      "link": "https://www.unesco.org/en/iggp/serido-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "峡谷",
+        "变质岩"
+      ],
+      "lon": -36.509,
+      "lat": -6.339
+    },
+    {
+      "name": "Sesia Val Grande",
+      "english": "Sesia Val Grande",
+      "link": "https://www.unesco.org/en/iggp/sesia-val-grande-unesco-global-geopark",
+      "tags": [
+        "冰川",
+        "变质岩",
+        "构造运动"
+      ],
+      "lon": 8.29,
+      "lat": 45.879
+    },
+    {
+      "name": "神农架",
+      "english": "Shennongjia",
+      "link": "https://www.unesco.org/en/iggp/shennongjia-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "冰川",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 110.292,
+      "lat": 31.524
+    },
+    {
+      "name": "Shetland",
+      "english": "Shetland",
+      "link": "https://www.unesco.org/en/iggp/shetland-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "冰川",
+        "沙丘",
+        "构造运动"
+      ],
+      "lon": -1.253,
+      "lat": 60.396
+    },
+    {
+      "name": "石林",
+      "english": "Shilin",
+      "link": "https://www.unesco.org/en/iggp/shilin-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩"
+      ],
+      "lon": 103.373,
+      "lat": 24.779
+    },
+    {
+      "name": "Sierra Morena de Sevilla",
+      "english": "Sierra Morena de Sevilla",
+      "link": "https://www.unesco.org/en/iggp/sierra-morena-de-sevilla-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "化石",
+        "峡谷",
+        "沉积岩"
+      ],
+      "lon": -5.772,
+      "lat": 37.924
+    },
+    {
+      "name": "Sierras Subbéticas",
+      "english": "Sierras Subbéticas",
+      "link": "https://www.unesco.org/en/iggp/sierras-subbeticas-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "洞穴"
+      ],
+      "lon": -4.314,
+      "lat": 37.441
+    },
+    {
+      "name": "Sitia",
+      "english": "Sitia",
+      "link": "https://www.unesco.org/en/iggp/sitia-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "化石",
+        "石灰岩",
+        "洞穴",
+        "沉积岩"
+      ],
+      "lon": 26.104,
+      "lat": 35.115
+    },
+    {
+      "name": "Sobrarbe-Pirineos",
+      "english": "Sobrarbe-Pirineos",
+      "link": "https://www.unesco.org/en/iggp/sobrarbe-pirineos-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "冰川",
+        "石灰岩",
+        "洞穴",
+        "变质岩",
+        "构造运动"
+      ],
+      "lon": 0.098,
+      "lat": 42.498
+    },
+    {
+      "name": "嵩山",
+      "english": "Songshan",
+      "link": "https://www.unesco.org/en/iggp/songshan-unesco-global-geopark",
+      "tags": [
+        "构造运动"
+      ],
+      "lon": 113.007,
+      "lat": 34.486
+    },
+    {
+      "name": "Southern Canyons Pathways",
+      "english": "Southern Canyons Pathways",
+      "link": "https://www.unesco.org/en/iggp/southern-canyons-pathways-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "玄武岩",
+        "峡谷",
+        "沉积岩"
+      ],
+      "lon": -49.995,
+      "lat": -29.027
+    },
+    {
+      "name": "Stonehammer",
+      "english": "Stonehammer",
+      "link": "https://www.unesco.org/en/iggp/stonehammer-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "冰川"
+      ],
+      "lon": -65.955,
+      "lat": 45.381
+    },
+    {
+      "name": "Styrian Eisenwurzen",
+      "english": "Styrian Eisenwurzen",
+      "link": "https://www.unesco.org/en/iggp/styrian-eisenwurzen-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "石灰岩",
+        "洞穴"
+      ],
+      "lon": 14.772,
+      "lat": 47.592
+    },
+    {
+      "name": "Sunnhordland",
+      "english": "Sunnhordland",
+      "link": "https://www.unesco.org/en/iggp/sunnhordland-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "冰川",
+        "构造运动"
+      ],
+      "lon": 5.507,
+      "lat": 59.853
+    },
+    {
+      "name": "Swabian Alb",
+      "english": "Swabian Alb",
+      "link": "https://www.unesco.org/en/iggp/swabian-alb-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "化石",
+        "石灰岩",
+        "洞穴",
+        "瀑布"
+      ],
+      "lon": 9.501,
+      "lat": 48.382
+    },
+    {
+      "name": "TERRA.vita",
+      "english": "TERRA.vita",
+      "link": "https://www.unesco.org/en/iggp/terravita-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "冰川",
+        "石灰岩"
+      ],
+      "lon": 8.199,
+      "lat": 52.331
+    },
+    {
+      "name": "Tabas",
+      "english": "Tabas",
+      "link": "https://www.unesco.org/en/iggp/tabas-unesco-global-geopark",
+      "tags": [
+        "化石"
+      ],
+      "lon": 56.534,
+      "lat": 33.457
+    },
+    {
+      "name": "泰宁",
+      "english": "Taining",
+      "link": "https://www.unesco.org/en/iggp/taining-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "火山",
+        "洞穴",
+        "峡谷",
+        "变质岩",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 117.101,
+      "lat": 26.862
+    },
+    {
+      "name": "泰山",
+      "english": "Taishan",
+      "link": "https://www.unesco.org/en/iggp/taishan-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "化石",
+        "构造运动"
+      ],
+      "lon": 117.127,
+      "lat": 36.106
+    },
+    {
+      "name": "Terras de Cavaleiros",
+      "english": "Terras de Cavaleiros",
+      "link": "https://www.unesco.org/en/iggp/terras-de-cavaleiros-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "变质岩"
+      ],
+      "lon": -6.9,
+      "lat": 41.55
+    },
+    {
+      "name": "Terres d'Hérault",
+      "english": "Terres d'Hérault",
+      "link": "https://www.unesco.org/en/iggp/terres-dherault-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "构造运动"
+      ],
+      "lon": 3.3135,
+      "lat": 43.6787
+    },
+    {
+      "name": "The Fjord Coast",
+      "english": "The Fjord Coast",
+      "link": "https://www.unesco.org/en/iggp/fjord-coast-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "冰川",
+        "瀑布",
+        "构造运动"
+      ],
+      "lon": 4.85,
+      "lat": 61.07
+    },
+    {
+      "name": "The South Fyn Archipelago",
+      "english": "The South Fyn Archipelago",
+      "link": "https://www.unesco.org/en/iggp/south-fyn-archipelago-unesco-global-geopark",
+      "tags": [
+        "冰川",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 10.576,
+      "lat": 55.308
+    },
+    {
+      "name": "Thuringia Inselsberg - Drei Gleichen",
+      "english": "Thuringia Inselsberg - Drei Gleichen",
+      "link": "https://www.unesco.org/en/iggp/thuringia-inselsberg-drei-gleichen-unesco-global-geopark",
+      "tags": [
+        "化石"
+      ],
+      "lon": 10.613,
+      "lat": 50.832
+    },
+    {
+      "name": "天柱山",
+      "english": "Tianzhushan",
+      "link": "https://www.unesco.org/en/iggp/tianzhushan-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "洞穴",
+        "瀑布",
+        "变质岩",
+        "构造运动"
+      ],
+      "lon": 116.424,
+      "lat": 30.693
+    },
+    {
+      "name": "Toba Caldera",
+      "english": "Toba Caldera",
+      "link": "https://www.unesco.org/en/iggp/toba-caldera-unesco-global-geopark",
+      "tags": [
+        "火山"
+      ],
+      "lon": 98.814,
+      "lat": 2.644
+    },
+    {
+      "name": "Toratau",
+      "english": "Toratau",
+      "link": "https://www.unesco.org/en/iggp/toratau-unesco-global-geopark",
+      "tags": [
+        "洞穴",
+        "瀑布"
+      ],
+      "lon": 56.5019,
+      "lat": 53.7422
+    },
+    {
+      "name": "Toya - Usu",
+      "english": "Toya - Usu",
+      "link": "https://www.unesco.org/en/iggp/toya-usu-unesco-global-geopark",
+      "tags": [
+        "火山"
+      ],
+      "lon": 140.88,
+      "lat": 42.608
+    },
+    {
+      "name": "Trollfjell",
+      "english": "Trollfjell",
+      "link": "https://www.unesco.org/en/iggp/trollfjell-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "冰川",
+        "洞穴"
+      ],
+      "lon": 11.799,
+      "lat": 65.453
+    },
+    {
+      "name": "Troodos",
+      "english": "Troodos",
+      "link": "https://www.unesco.org/en/iggp/troodos-unesco-global-geopark",
+      "tags": [
+        "石灰岩",
+        "构造运动"
+      ],
+      "lon": 32.964,
+      "lat": 34.957
+    },
+    {
+      "name": "Tumbler Ridge",
+      "english": "Tumbler Ridge",
+      "link": "https://www.unesco.org/en/iggp/tumbler-ridge-unesco-global-geopark",
+      "tags": [
+        "冰川",
+        "瀑布"
+      ],
+      "lon": -120.922,
+      "lat": 54.917
+    },
+    {
+      "name": "Tungurahua Volcano",
+      "english": "Tungurahua Volcano",
+      "link": "https://www.unesco.org/en/iggp/tungurahua-volcano-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "冰川",
+        "峡谷",
+        "瀑布",
+        "构造运动"
+      ],
+      "lon": -78.42,
+      "lat": -1.33
+    },
+    {
+      "name": "Tuscan Mining Park",
+      "english": "Tuscan Mining Park",
+      "link": "https://www.unesco.org/en/iggp/tuscan-mining-park-unesco-global-geopark",
+      "tags": [],
+      "lon": 10.971,
+      "lat": 43.046
+    },
+    {
+      "name": "Uberaba",
+      "english": "Uberaba",
+      "link": "https://www.unesco.org/en/iggp/uberaba-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "砂岩",
+        "化石",
+        "玄武岩",
+        "沉积岩"
+      ],
+      "lon": -47.973,
+      "lat": -19.593
+    },
+    {
+      "name": "Unzen Volcanic Area",
+      "english": "Unzen Volcanic Area",
+      "link": "https://www.unesco.org/en/iggp/unzen-volcanic-area-unesco-global-geopark",
+      "tags": [
+        "火山"
+      ],
+      "lon": 130.255,
+      "lat": 32.74
+    },
+    {
+      "name": "Vestjylland",
+      "english": "Vestjylland",
+      "link": "https://www.unesco.org/en/iggp/vestjylland-unesco-global-geopark",
+      "tags": [
+        "冰川"
+      ],
+      "lon": 8.144,
+      "lat": 56.516
+    },
+    {
+      "name": "Vikos - Aoos",
+      "english": "Vikos - Aoos",
+      "link": "https://www.unesco.org/en/iggp/vikos-aoos-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "冰川",
+        "构造运动"
+      ],
+      "lon": 20.804,
+      "lat": 39.987
+    },
+    {
+      "name": "Villuercas-Ibores-Jara",
+      "english": "Villuercas-Ibores-Jara",
+      "link": "https://www.unesco.org/en/iggp/villuercas-ibores-jara-unesco-global-geopark",
+      "tags": [
+        "化石",
+        "洞穴"
+      ],
+      "lon": -5.367,
+      "lat": 39.494
+    },
+    {
+      "name": "Vis Archipelago",
+      "english": "Vis Archipelago",
+      "link": "https://www.unesco.org/en/iggp/vis-archipelago-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "火山",
+        "石灰岩",
+        "洞穴",
+        "构造运动"
+      ],
+      "lon": 16.092,
+      "lat": 43.046
+    },
+    {
+      "name": "Vulkaneifel",
+      "english": "Vulkaneifel",
+      "link": "https://www.unesco.org/en/iggp/vulkaneifel-unesco-global-geopark",
+      "tags": [
+        "火山"
+      ],
+      "lon": 6.774,
+      "lat": 50.183
+    },
+    {
+      "name": "Waitaki Whitestone",
+      "english": "Waitaki Whitestone",
+      "link": "https://www.unesco.org/en/iggp/waitaki-whitestone-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "构造运动"
+      ],
+      "lon": 170.319,
+      "lat": -44.75
+    },
+    {
+      "name": "王屋山黛眉山",
+      "english": "Wangwushan-Daimeishan",
+      "link": "https://www.unesco.org/en/iggp/wangwushan-daimeishan-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "化石",
+        "构造运动"
+      ],
+      "lon": 112.195,
+      "lat": 35.086
+    },
+    {
+      "name": "五大连池",
+      "english": "Wudalianchi",
+      "link": "https://www.unesco.org/en/iggp/wudalianchi-unesco-global-geopark",
+      "tags": [
+        "火山"
+      ],
+      "lon": 126.236,
+      "lat": 48.722
+    },
+    {
+      "name": "武功山",
+      "english": "Wugongshan",
+      "link": "https://www.unesco.org/en/iggp/wugongshan-unesco-global-geopark",
+      "tags": [
+        "花岗岩",
+        "瀑布",
+        "构造运动"
+      ],
+      "lon": 114.175,
+      "lat": 27.533
+    },
+    {
+      "name": "湘西",
+      "english": "Xiangxi",
+      "link": "https://www.unesco.org/en/iggp/xiangxi-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "化石",
+        "石灰岩",
+        "峡谷",
+        "瀑布",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 109.691,
+      "lat": 28.594
+    },
+    {
+      "name": "兴文",
+      "english": "Xingwen",
+      "link": "https://www.unesco.org/en/iggp/xingwen-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "洞穴",
+        "峡谷",
+        "瀑布"
+      ],
+      "lon": 105.085,
+      "lat": 28.245
+    },
+    {
+      "name": "兴义",
+      "english": "Xingyi",
+      "link": "https://www.unesco.org/en/iggp/xingyi-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "火山",
+        "化石",
+        "瀑布",
+        "沉积岩"
+      ],
+      "lon": 104.891,
+      "lat": 25.006
+    },
+    {
+      "name": "雁荡山",
+      "english": "Yandangshan",
+      "link": "https://www.unesco.org/en/iggp/yandangshan-unesco-global-geopark",
+      "tags": [
+        "火山",
+        "瀑布",
+        "构造运动"
+      ],
+      "lon": 121.07,
+      "lat": 28.38
+    },
+    {
+      "name": "Yangan-Tau",
+      "english": "Yangan-Tau",
+      "link": "https://www.unesco.org/en/iggp/yangan-tau-unesco-global-geopark",
+      "tags": [
+        "洞穴",
+        "峡谷",
+        "瀑布",
+        "构造运动"
+      ],
+      "lon": 58.139,
+      "lat": 55.285
+    },
+    {
+      "name": "延庆",
+      "english": "Yanqing",
+      "link": "https://www.unesco.org/en/iggp/yanqing-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "化石",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 116.207,
+      "lat": 40.563
+    },
+    {
+      "name": "沂蒙山",
+      "english": "Yimengshan",
+      "link": "https://www.unesco.org/en/iggp/yimengshan-unesco-global-geopark",
+      "tags": [],
+      "lon": 117.975,
+      "lat": 35.725
+    },
+    {
+      "name": "云台山",
+      "english": "Yuntaishan",
+      "link": "https://www.unesco.org/en/iggp/yuntaishan-unesco-global-geopark",
+      "tags": [
+        "砂岩",
+        "石灰岩",
+        "构造运动"
+      ],
+      "lon": 113.058,
+      "lat": 35.296
+    },
+    {
+      "name": "云阳",
+      "english": "Yunyang",
+      "link": "https://www.unesco.org/en/iggp/yunyang-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "化石",
+        "石灰岩",
+        "洞穴",
+        "峡谷",
+        "沉积岩",
+        "构造运动"
+      ],
+      "lon": 107.88,
+      "lat": 30.77
+    },
+    {
+      "name": "张家界",
+      "english": "Zhangjiajie",
+      "link": "https://www.unesco.org/en/iggp/zhangjiajie-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "砂岩",
+        "洞穴"
+      ],
+      "lon": 110.497,
+      "lat": 29.342
+    },
+    {
+      "name": "张掖",
+      "english": "Zhangye",
+      "link": "https://www.unesco.org/en/iggp/zhangye-unesco-global-geopark",
+      "tags": [
+        "构造运动"
+      ],
+      "lon": 99.694,
+      "lat": 38.773
+    },
+    {
+      "name": "织金洞",
+      "english": "Zhijindong Cave",
+      "link": "https://www.unesco.org/en/iggp/zhijindong-cave-unesco-global-geopark",
+      "tags": [
+        "岩溶",
+        "石灰岩",
+        "洞穴",
+        "构造运动"
+      ],
+      "lon": 105.992,
+      "lat": 26.793
+    },
+    {
+      "name": "自贡",
+      "english": "Zigong",
+      "link": "https://www.unesco.org/en/iggp/zigong-unesco-global-geopark",
+      "tags": [
+        "化石"
+      ],
+      "lon": 104.47,
+      "lat": 29.374
+    }
+  ]
+}

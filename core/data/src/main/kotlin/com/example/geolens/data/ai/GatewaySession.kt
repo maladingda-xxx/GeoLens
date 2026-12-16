@@ -32,9 +32,17 @@ suspend fun <T> awaitGateway(block: suspend () -> Outcome<T>): Outcome<T> = try 
 /** Opaque receiver handle. Use [root] to show the actual configured recipient before consent. */
 class GatewayReceiver private constructor(internal val url: HttpUrl, val isDirectModel: Boolean) {
     val root: String get() = url.toString()
+    val directServiceName: String?
+        get() = when {
+            !isDirectModel -> null
+            url.host == QIANWEN_HOST -> "千问 AI 平台"
+            else -> "阿里云百炼"
+        }
 
     companion object {
         internal const val BAILIAN_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1/"
+        private const val QIANWEN_HOST = "maas.qianwenaiapi.com"
+        internal const val QIANWEN_URL = "https://$QIANWEN_HOST/compatible-mode/v1/"
 
         fun parse(value: String): GatewayReceiver? = parse(value, false)
 
@@ -119,13 +127,19 @@ class GatewaySession internal constructor(private val transport: GatewayTranspor
         return Outcome.Success(Unit)
     }
 
-    /** A personal key can only be installed with the built-in provider, never with a custom URL. */
+    /** Route personal keys only to their built-in provider. */
     fun usePersonalKey(key: String): Outcome<Unit> {
-        return activateModel(GatewayReceiver.parse(GatewayReceiver.BAILIAN_URL, true)!!, key)
+        val root = if (key.startsWith("sk-ws-")) GatewayReceiver.QIANWEN_URL else GatewayReceiver.BAILIAN_URL
+        return activateModel(GatewayReceiver.parse(root, true)!!, key)
     }
 
     internal fun activateModel(recipient: GatewayReceiver, key: String): Outcome<Unit> {
-        if (!recipient.isDirectModel || !personalKeyPattern.matches(key)) return Outcome.Error(Failure.INVALID_INPUT)
+        val valid = when {
+            key.startsWith("sk-ws-") -> qianwenKeyPattern.matches(key)
+            key.startsWith("sk-sp-") -> false
+            else -> personalKeyPattern.matches(key)
+        }
+        if (!recipient.isDirectModel || !valid) return Outcome.Error(Failure.INVALID_INPUT)
         val jobs = synchronized(lock) {
             receiver = recipient
             bearerToken = key
@@ -286,5 +300,6 @@ class GatewaySession internal constructor(private val transport: GatewayTranspor
     companion object {
         private val bearerPattern = Regex("[A-Za-z0-9._~+/-]+=*")
         private val personalKeyPattern = Regex("sk-[A-Za-z0-9_-]{8,200}")
+        private val qianwenKeyPattern = Regex("sk-ws-[A-Za-z0-9_.-]{8,200}")
     }
 }

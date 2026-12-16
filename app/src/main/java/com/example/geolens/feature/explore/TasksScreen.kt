@@ -86,7 +86,7 @@ fun TasksScreen(
 private fun Requirements(template: MissionTemplate, policy: EvidencePolicy) {
     Text(template.goal, style = type.titleLarge)
     Note("完成条件  ${template.completion}")
-    Note(if (policy == EvidencePolicy.REAL_OBSERVATION) "需关联符合类别的在线观察。" else "可使用演示发现，不计入真实成就。")
+    Note(if (policy == EvidencePolicy.REAL_OBSERVATION) "需关联符合类别的本机或在线观察。" else "可使用演示发现，不计入真实成就。")
     Notice(template.safety, mark = Mark.Shield)
 }
 

@@ -51,7 +51,7 @@ class LensViewModelTest {
         override suspend fun findDraft(id: RecordId): Outcome<File> = Outcome.Error(Failure.NOT_FOUND)
     }
 
-    private fun viewModel(ai: ExplorationAi) = LensViewModel(fakeInput, media, ai, null, GatewaySession())
+    private fun viewModel(ai: ExplorationAi) = LensViewModel(fakeInput, media, ai, null, GatewaySession()) { error("Sample reached local model") }
 
     @Test fun deniedInputHasReadableRecoveryAndNoAnalysis() = runTest {
         val vm = viewModel(FakeAi(analysis))
@@ -62,7 +62,7 @@ class LensViewModelTest {
 
     @Test fun successfulAnalysisSupportsTwoOrderedQuestions() = runTest {
         val vm = viewModel(FakeAi(analysis))
-        vm.imported(id); advanceUntilIdle()
+        vm.sampleReady(id, MockFixture("rock", "岩石", "rock.jpg", ObservationCategory.ROCK)); advanceUntilIdle()
         vm.startAnalysis(); advanceUntilIdle()
         assertEquals(LensPhase.RESULT, vm.state.value.phase)
         repeat(2) {
@@ -80,7 +80,7 @@ class LensViewModelTest {
                 Outcome.Error(Failure.NETWORK)
         }
         val vm = viewModel(ai)
-        vm.imported(id); advanceUntilIdle()
+        vm.sampleReady(id, MockFixture("rock", "岩石", "rock.jpg", ObservationCategory.ROCK)); advanceUntilIdle()
         vm.startAnalysis(); advanceTimeBy(50)
         vm.cancelOperation()
         advanceUntilIdle()
@@ -91,7 +91,7 @@ class LensViewModelTest {
     @Test fun failedQuestionKeepsPriorSuccessfulTurnAndAllowsRetry() = runTest {
         val ai = FakeAi(analysis)
         val vm = viewModel(ai)
-        vm.imported(id); advanceUntilIdle(); vm.startAnalysis(); advanceUntilIdle()
+        vm.sampleReady(id, MockFixture("rock", "岩石", "rock.jpg", ObservationCategory.ROCK)); advanceUntilIdle(); vm.startAnalysis(); advanceUntilIdle()
         vm.updateQuestion("第一轮"); vm.ask(); advanceUntilIdle()
         ai.failAsk = true
         vm.updateQuestion("第二轮"); vm.ask(); advanceUntilIdle()

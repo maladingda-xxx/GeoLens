@@ -23,10 +23,10 @@ import com.example.geolens.ui.theme.*
 
 @Composable
 fun BoxScope.LensCapturePane(
-    state: LensUiState, frameHeight: Dp, mock: Boolean, capturing: Boolean,
+    state: LensUiState, frameHeight: Dp, source: Source, capturing: Boolean,
     onClose: (() -> Unit)?, mission: Boolean, status: @Composable () -> Unit,
     cameraPreview: @Composable BoxScope.() -> Unit, onShutter: () -> Unit, onImport: () -> Unit,
-    onSample: () -> Unit, onConfirm: () -> Unit, onRechoose: () -> Unit, onCancel: () -> Unit,
+    onSample: () -> Unit, onConfirm: () -> Unit, onLocal: () -> Unit, onRechoose: () -> Unit, onCancel: () -> Unit,
 ) {
     val reading = state.phase == LensPhase.IMPORTING
     val analyzing = state.phase == LensPhase.ANALYZING
@@ -57,7 +57,7 @@ fun BoxScope.LensCapturePane(
             if (state.message != null || state.error != null) {
                 Surface(shape = MaterialTheme.shapes.medium) { Column(Modifier.padding(10.dp)) { status() } }
             }
-            Note(if (mock) "本地演示，照片不会上传" else "取景不会上传，发送前由你确认", color = Paper)
+            Note(if (source == Source.LOCAL) "对准画面中央 · 本机识别，照片不上传" else "取景不会上传，发送前由你确认", color = Paper)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween) {
                 IconButton(onImport, Modifier.size(60.dp).background(glass, CircleShape)) {
@@ -74,23 +74,27 @@ fun BoxScope.LensCapturePane(
                     .clickable(touch, null, role = Role.Button, onClick = onShutter)
                     .semantics { contentDescription = "拍照" }.padding(7.dp)
                     .graphicsLayer { scaleX = factor; scaleY = factor }.background(Paper, CircleShape))
-                IconButton(onSample, Modifier.size(60.dp).background(glass, CircleShape)) {
+                if (com.example.geolens.BuildConfig.LAB) IconButton(onSample, Modifier.size(60.dp).background(glass, CircleShape)) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Glyph(Mark.Book, 22.dp, Paper)
                         Text("样例", style = type.labelSmall, color = Paper)
                     }
-                }
+                } else Spacer(Modifier.size(60.dp))
             }
         }
     } else {
         FieldPanel(86.dp, 276.dp, frameHeight - bottom - 76.dp, bottom, backdrop = { frame ->
-            FieldImage(state.previewFile, "本次观察的照片", frame, scale = ContentScale.Fit)
+            FieldImage(state.previewFile, "本次观察的照片", frame.padding(bottom = 24.dp), scale = ContentScale.Fit, markCrop = source == Source.LOCAL)
         }) {
             Text(state.fixtureTitle ?: "确认这张照片", style = type.titleLarge)
             status()
-            Note(if (mock) "只展示固定科普内容，不会联网或识别你的照片。"
-                else "仅发送去除原始信息的照片副本，下一步确认接收方。")
-            Action(if (mock) "查看演示" else "开始识别", onConfirm, mark = Mark.Focus)
+            Note(when (source) {
+                Source.MOCK -> "这是内置样例，只展示固定科普内容。"
+                Source.LOCAL -> "本机 AI 将分析方框内的景物。无需联网，照片留在手机里。"
+                Source.ONLINE -> "仅发送去除原始信息的照片副本，下一步确认接收方。"
+            })
+            Action(if (source == Source.MOCK) "查看演示" else "开始识别", onConfirm, mark = Mark.Focus)
+            if (source == Source.ONLINE) Link("改用本机识别，不上传", onLocal, Mark.Shield)
             Action("重选照片", onRechoose, secondary = true)
         }
     }
@@ -100,7 +104,7 @@ fun BoxScope.LensCapturePane(
             .semantics { contentDescription = "关闭镜头" }) { Glyph(Mark.Down, tint = Color.White) }
         Spacer(Modifier.weight(1f))
         if (mission) Text("任务镜头", color = Paper, style = type.labelLarge, modifier = Modifier.padding(end = 6.dp))
-        Text((if (mock) Source.MOCK else Source.ONLINE).fieldLabel,
+        Text(source.fieldLabel,
             Modifier.background(glass, CircleShape).padding(horizontal = 16.dp, vertical = 8.dp),
             style = type.labelLarge, color = Paper)
         Spacer(Modifier.weight(1f))

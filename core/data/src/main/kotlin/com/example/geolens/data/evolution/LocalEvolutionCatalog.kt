@@ -28,7 +28,7 @@ class LocalEvolutionCatalog(context: Context) {
     fun allowedIds(): List<String> = reviewed.facts.map(FactRef::id)
 
     private fun loadFacts(): ReviewedFacts {
-        val root = CatalogJson.read(app, "mock/facts.json").asJsonObject
+        val root = CatalogJson.read(app, "field/facts.json").asJsonObject
         val version = root.text("version")
         val facts = root.objects("facts").map {
             FactRef(it.text("id"), it.text("sourceTitle"), it.text("reference"), it.text("statement"), version)
@@ -37,14 +37,14 @@ class LocalEvolutionCatalog(context: Context) {
         return ReviewedFacts(version, facts)
     }
 
-    private fun loadSamples(): List<EvolutionSample> = CatalogJson.read(app, "mock/evolutions.json")
+    private fun loadSamples(): List<EvolutionSample> = CatalogJson.read(app, "field/evolutions.json")
         .asJsonObject.objects("samples").map { item ->
             val evolution = parseStages(item.text("title"), item.objects("stages"), Source.MOCK, reviewed)
-            EvolutionSample(item.text("id"), item.text("title"), item.text("asset"), evolution)
+            EvolutionSample(item.text("id"), item.text("title"), evolution)
         }.also { require(it.size >= 2) }
 }
 
-data class EvolutionSample(val id: String, val title: String, val asset: String, val evolution: Evolution)
+data class EvolutionSample(val id: String, val title: String, val evolution: Evolution)
 
 internal fun parseStages(
     title: String,

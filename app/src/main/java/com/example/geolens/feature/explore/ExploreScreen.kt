@@ -39,10 +39,16 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-data class NotebookStats(val saved: Int, val favorites: Int, val completed: Int)
+data class NotebookStats(val saved: Int, val favorites: Int, val completed: Int, val days: Int = 0, val categories: Int = 0)
 
-fun ExploreUiState.stats() = NotebookStats(savedDiscoveries.size,
-    savedDiscoveries.count { it.favorite }, progress.count { it.completed })
+fun ExploreUiState.stats(): NotebookStats {
+    val date = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT)
+    return NotebookStats(savedDiscoveries.size,
+    savedDiscoveries.count { it.favorite }, progress.count { it.realAchievementEligible },
+    savedDiscoveries.map { date.format(java.util.Date(it.discoveredAt)) }.distinct().size,
+    savedDiscoveries.filter { it.category != com.example.geolens.domain.observation.ObservationCategory.UNKNOWN }
+        .map { it.category }.distinct().size)
+}
 
 internal fun greeting(hour: Int) = when (hour) {
     in 5..10 -> "早上好"
@@ -55,7 +61,9 @@ internal fun greeting(hour: Int) = when (hour) {
 fun ExploreScreen(
     viewModel: ExploreViewModel, onLens: () -> Unit, onMuseum: (Boolean) -> Unit,
     onTasks: () -> Unit, onSample: (String) -> Unit, onAchievements: () -> Unit,
-    modifier: Modifier, dock: Dp, museum: MuseumViewModel, onOpen: (RecordId) -> Unit,
+    modifier: Modifier, dock: Dp, museum: MuseumViewModel,
+    map: com.example.geolens.feature.map.MapViewModel, onPark: (com.example.geolens.data.location.Park) -> Unit,
+    onOpen: (RecordId) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var now by remember { mutableStateOf(Calendar.getInstance()) }
@@ -65,6 +73,8 @@ fun ExploreScreen(
         onPauseOrDispose { }
     }
     val date = remember(now) { SimpleDateFormat("M月d日  EEEE", Locale.CHINA).format(now.time) }
+    val cover = state.savedDiscoveries.firstOrNull { it.evolution != null && it.source != Source.MOCK }
+        ?: state.savedDiscoveries.firstOrNull { it.source != Source.MOCK }
     val scroll = rememberScrollState()
     val reduced = LocalReducedMotion.current
     var guide by rememberSaveable { mutableStateOf<GuidePhoto?>(null) }
@@ -77,7 +87,8 @@ fun ExploreScreen(
         val limit = with(LocalDensity.current) { (heroHeight - 68.dp).toPx() }
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = dock + 20.dp)) {
             Box(Modifier.fillMaxWidth().background(Night).clip(RectangleShape)) {
-                FieldArt(R.drawable.field_alpine, "雪山与湖泊 · 示意",
+                if (cover != null) Specimen(cover, museum, Modifier.matchParentSize(), 1024)
+                else FieldArt(R.drawable.field_alpine, "雪山与湖泊 · 示意",
                     Modifier.matchParentSize().graphicsLayer {
                         if (!reduced) translationY = scroll.value * .18f
                     })
@@ -91,11 +102,11 @@ fun ExploreScreen(
                             shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(.35f), blurRadius = 12f)), fontSize = 34.sp * scale,
                             lineHeight = 43.sp * scale, modifier = Modifier.semantics { heading() })
                     }
-                    Row(Modifier.fillMaxWidth().clickable { onSample("river-valley") }
+                    Row(Modifier.fillMaxWidth().clickable { if (cover == null) onLens() else onOpen(cover.id) }
                         .heightIn(min = 60.dp * scale).padding(horizontal = margin, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Glyph(Mark.Hill, 26.dp * scale, Paper)
-                        Text("流水如何雕刻河谷？", color = Paper, style = type.bodyLarge, fontSize = 16.sp * scale,
+                        Glyph(if (cover == null) Mark.Camera else Mark.Book, 26.dp * scale, Paper)
+                        Text(if (cover == null) "拍下你的第一件自然发现" else "重温发现 · " + cover.analysis.title, maxLines = 1, overflow = TextOverflow.Ellipsis, color = Paper, style = type.bodyLarge, fontSize = 16.sp * scale,
                             lineHeight = 23.sp * scale, modifier = Modifier.weight(1f, false))
                         Glyph(Mark.Next, 16.dp * scale, Paper)
                     }
@@ -105,14 +116,23 @@ fun ExploreScreen(
             Row(Modifier.padding(horizontal = margin).fillMaxWidth().clickable {
                 if (empty) onLens() else onMuseum(false)
             }.heightIn(min = 52.dp * scale), verticalAlignment = Alignment.CenterVertically) {
-                SectionTitle("最近发现", scale, Modifier.weight(1f))
+                SectionTitle(if (empty) "试试这些发现" else "最近发现", scale, Modifier.weight(1f))
                 if (empty) Text("开始探索", color = palette.primary, style = type.bodyMedium, fontSize = 14.sp * scale)
                 Glyph(Mark.Next, 17.dp * scale, if (empty) palette.primary else palette.onSurfaceVariant)
             }
             RecentPhotos(state.savedDiscoveries, state.notebookReady, museum, margin, gap, side, scale,
                 onOpen, onGuide = { guide = it })
             Column(Modifier.padding(horizontal = margin)) {
-                SectionTitle("地貌探索", scale, Modifier.padding(top = 15.dp * scale, bottom = 9.dp * scale))
+                if (!com.example.geolens.BuildConfig.LAB) {
+                    NearbyParks(map, onPark)
+                    HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                    state.suggestions.firstOrNull()?.let { suggestion ->
+                        Kicker("今日观察")
+                        Text(suggestion.template.goal, style = type.bodyLarge)
+                        Link("查看任务", onTasks, Mark.Task)
+                    }
+                }
+                SectionTitle(if (com.example.geolens.BuildConfig.LAB) "地貌探索" else "地貌科普案例", scale, Modifier.padding(top = 15.dp * scale, bottom = 9.dp * scale))
                 Terrain("河谷", GuidePhoto.BEND, scale) { onSample("river-valley") }
                 Spacer(Modifier.height(6.dp * scale))
                 Terrain("台地边缘", GuidePhoto.MESA, scale) { onSample("plateau-edge") }
@@ -171,7 +191,7 @@ private fun RecentPhotos(
         return
     }
     LazyRow(contentPadding = PaddingValues(horizontal = margin), horizontalArrangement = Arrangement.spacedBy(gap)) {
-        items(recent.size.coerceIn(3, 12),
+        items(if (recent.isEmpty() || com.example.geolens.BuildConfig.LAB) recent.size.coerceIn(3, 12) else recent.size.coerceAtMost(12),
             key = { recent.getOrNull(it)?.id?.toString() ?: "example-$it" },
             contentType = { if (it < recent.size) "record" else "example" }) { index ->
             val record = recent.getOrNull(index)

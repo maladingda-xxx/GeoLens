@@ -3,6 +3,8 @@ package com.example.geolens.feature.map
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.geolens.data.discovery.DiscoveryRepository
+import com.example.geolens.data.location.Park
+import com.example.geolens.domain.Coordinates
 import com.example.geolens.data.location.CurrentLocationReader
 import com.example.geolens.data.location.ForegroundLocationFeed
 import com.example.geolens.data.track.TrackRepository
@@ -40,25 +42,51 @@ class MapViewModel(
 
     init {
         viewModelScope.launch {
-            discoveries.observe().collect { rows -> _state.value = _state.value.copy(discoveries = rows.filter { it.location != null }) }
+            discoveries.observe().collect { rows -> _state.value = _state.value.copy(discoveries = rows.filter { it.location != null && it.source != com.example.geolens.domain.Source.MOCK }) }
         }
         viewModelScope.launch {
             tracks.observe().collect { rows -> _state.value = _state.value.copy(tracks = rows) }
         }
     }
 
-    fun access() = reader.access()
-    fun locationEnabled() = reader.enabled()
+    private var locationJob: Job? = null
 
-    fun locateOnce() {
+    /** Reuse a recent fix across tabs. Only a user action may open a permission dialog. */
+    fun refreshIfPermitted() {
+        val access = reader.access()
+        if (access == CurrentLocationReader.Access.NONE || !reader.enabled()) {
+            clearPosition(if (access == CurrentLocationReader.Access.NONE) null else Failure.LOCATION_DISABLED)
+            return
+        }
+        val fix = _state.value.current
+        if (fix != null && fix.approximate == (access == CurrentLocationReader.Access.APPROXIMATE) &&
+            android.os.SystemClock.elapsedRealtimeNanos() - fix.elapsedNanos in 0..60_000_000_000L) return
+        locateOnce()
+    }
+
+    fun clearPosition(reason: Failure? = null) {
+        locationJob?.cancel()
+        _state.value = _state.value.copy(current = null, locating = false, positionError = reason)
+    }
+
+    fun locateOnce(recenter: Boolean = false) {
+        if (recenter) focusPark(null)
         if (_state.value.locating) return
-        _state.value = _state.value.copy(locating = true, error = null)
-        viewModelScope.launch {
+        _state.value = _state.value.copy(locating = true, current = null, positionError = null)
+        locationJob = viewModelScope.launch {
             when (val result = reader.read()) {
-                is Outcome.Error -> _state.value = _state.value.copy(locating = false, error = result.reason)
-                is Outcome.Success -> _state.value = _state.value.copy(locating = false, current = result.value)
+                is Outcome.Error -> _state.value = _state.value.copy(locating = false, positionError = result.reason)
+                is Outcome.Success -> _state.value = _state.value.copy(locating = false, current = result.value, positionError = null)
             }
         }
+    }
+
+    fun focusPark(park: Park?) {
+        val old = _state.value
+        val reset = old.copy(park = park, cameraRevision = old.cameraRevision + 1)
+        _state.value = if (old.phase == RecordingPhase.IDLE)
+            reset.copy(points = emptyList(), segments = emptyList(), selectedTrackId = null, message = null)
+        else reset
     }
 
     fun startRecording() {
@@ -71,7 +99,7 @@ class MapViewModel(
                 is Outcome.Error -> _state.value = _state.value.copy(error = begun.reason)
                 is Outcome.Success -> {
                     points = mutableListOf(); segmentPoints.clear(); segment = 0; sequence = 0
-                    _state.value = _state.value.copy(points = emptyList(), segments = emptyList(), selectedTrackId = null,
+                    _state.value = _state.value.copy(points = emptyList(), segments = emptyList(), selectedTrackId = null, park = null,
                         recordingId = begun.value, phase = RecordingPhase.RECORDING, error = null, message = "正在记录；只有应用在前台时才采集。")
                     subscribe(begun.value)
                 }
@@ -96,6 +124,16 @@ class MapViewModel(
             TrackPoint(location.latitude, location.longitude, location.time, location.elapsedRealtimeNanos, location.accuracy)
         } catch (_: IllegalArgumentException) { return }
         if (!acceptsPoint(points, point, now)) return
+        if (reader.access() != CurrentLocationReader.Access.PRECISE) {
+            clearPosition(Failure.DENIED)
+            interruptOnRevoked()
+            return
+        }
+        locationJob?.cancel()
+        _state.value = _state.value.copy(current = LocationFix(
+            Coordinates(point.latitude, point.longitude), location.accuracy, location.time, location.elapsedRealtimeNanos, false,
+            location.bearing.takeIf { location.hasBearing() && it.isFinite() }
+        ), locating = false, positionError = null)
         points += point
         segmentPoints.getOrPut(segment) { mutableListOf() } += point
         val s = segment; val order = sequence++
@@ -124,7 +162,10 @@ class MapViewModel(
         _state.value = _state.value.copy(phase = RecordingPhase.RECORDING, message = "继续记录，新片段不会与上一段连线。")
         subscribe(id)
     }
-    fun onAppBackground() { if (_state.value.phase == RecordingPhase.RECORDING) _state.value.recordingId?.let { pauseInternal(it, interrupted = true) } }
+    fun onAppBackground() {
+        clearPosition()
+        if (_state.value.phase == RecordingPhase.RECORDING) interruptOnRevoked()
+    }
 
     fun stop() {
         val id = _state.value.recordingId ?: return
@@ -168,7 +209,7 @@ class MapViewModel(
         viewModelScope.launch {
             when (val loaded = tracks.get(track.id)) {
                 is Outcome.Error -> _state.value = _state.value.copy(error = loaded.reason)
-                is Outcome.Success -> _state.value = _state.value.copy(selectedTrackId = track.id, error = null, message = "正在回看 ${track.displayName()}",
+                is Outcome.Success -> _state.value = _state.value.copy(park = null, selectedTrackId = track.id, error = null, message = "正在回看 ${track.displayName()}",
                     points = loaded.value.segments.flatMap { it.points }, segments = loaded.value.segments)
             }
         }
@@ -183,6 +224,9 @@ class MapViewModel(
 }
 
 data class MapUiState(
+    val park: Park? = null,
+    val cameraRevision: Int = 0,
+    val positionError: Failure? = null,
     val current: LocationFix? = null,
     val locating: Boolean = false,
     val discoveries: List<Discovery> = emptyList(),

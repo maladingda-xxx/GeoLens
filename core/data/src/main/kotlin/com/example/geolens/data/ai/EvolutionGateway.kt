@@ -51,7 +51,12 @@ class EvolutionGateway(
         return when (val response = gateway.send(request, input, image, catalog)) {
             is Outcome.Error -> response
             is Outcome.Success -> try {
-                Outcome.Success(parseStages(response.value.text("title"), response.value.objects("stages"), Source.ONLINE, reviewed))
+                val evolution = parseStages(response.value.text("title"), response.value.objects("stages"), Source.ONLINE, reviewed)
+                val dated = Regex("""[0-9一二三四五六七八九十百千万亿]+(?:[.．][0-9]+)?\s*(?:[万亿千百]*年|Ma\b|Ga\b|Myr\b)""", RegexOption.IGNORE_CASE)
+                require(!dated.containsMatchIn(evolution.title))
+                require(evolution.stages.none { it.age != null || dated.containsMatchIn(it.name) ||
+                    dated.containsMatchIn(it.reconstruction.orEmpty()) })
+                Outcome.Success(evolution)
             } catch (cancelled: CancellationException) { throw cancelled }
               catch (_: RuntimeException) { Outcome.Error(Failure.INVALID_RESPONSE) }
         }

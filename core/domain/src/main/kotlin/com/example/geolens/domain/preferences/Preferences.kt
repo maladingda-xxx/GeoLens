@@ -7,7 +7,7 @@ enum class Appearance { LIGHT, DARK, SYSTEM }
 
 data class Preferences(
     val interests: Set<ObservationCategory> = emptySet(),
-    val mode: RunMode = RunMode.DEMO,
+    val mode: RunMode = RunMode.LOCAL,
     val reduceMotion: Boolean = false,
     val gatewayUrl: String? = null,
     val gatewayName: String? = null,

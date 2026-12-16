@@ -66,7 +66,7 @@ data class ObservationSession(
     val evolution: Evolution? = null,
     val originMissionId: RecordId? = null,
 ) {
-    val source: Source get() = if (mode == RunMode.DEMO) Source.MOCK else Source.ONLINE
+    val source: Source get() = mode.source
 
     fun isComplete(): Boolean = analysis?.let { result ->
         result.validate() == null && result.source == source &&

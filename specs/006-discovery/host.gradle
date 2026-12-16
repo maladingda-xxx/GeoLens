@@ -1,0 +1,17 @@
+beforeProject { p ->
+    if (p.path == ':app') {
+        p.pluginManager.withPlugin('com.android.application') {
+            p.android.sourceSets.test.kotlin.srcDir(p.rootProject.file("specs/006-discovery/host"))
+            p.configurations.configureEach { cfg ->
+                if (cfg.name.toLowerCase().contains('unittest')) {
+                    cfg.resolutionStrategy.dependencySubstitution {
+                        substitute module("com.microsoft.onnxruntime:onnxruntime-android") using module("com.microsoft.onnxruntime:onnxruntime:1.22.0")
+                    }
+                }
+            }
+            p.tasks.withType(Test).configureEach {
+                systemProperty 'geolens.root', p.rootProject.projectDir.absolutePath
+            }
+        }
+    }
+}

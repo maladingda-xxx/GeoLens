@@ -1,0 +1,22 @@
+[Unit]
+Description=GeoLens pilot inference gateway
+After=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/opt/geolens
+EnvironmentFile=/etc/geolens/model.env
+Environment=GEOLENS_LEDGER=/var/lib/geolens/usage.sqlite
+StateDirectory=geolens
+ExecStart=/opt/geolens/.venv/bin/python gateway/managed.py
+Restart=on-failure
+RestartSec=10
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

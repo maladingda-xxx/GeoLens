@@ -16,13 +16,15 @@ class MissionRulesTest {
     private val template = MissionTemplate("rock-1", ObservationCategory.ROCK, "观察岩石", "提交一条岩石观察", "远离陡坡")
     private val mission = Mission(newId(), template, MissionOrigin.LOCAL, "因兴趣", ReasonCode.INTEREST, EvidencePolicy.REAL_OBSERVATION, acceptedAt = 10)
     private fun discovery(source: Source, category: ObservationCategory = ObservationCategory.ROCK) = Discovery(
-        newId(), "media", category, if (source == Source.MOCK) RunMode.DEMO else RunMode.ONLINE, false, 1, 1,
+        newId(), "media", category, RunMode.entries.single { it.source == source }, false, 1, 1,
         Analysis(category, "title", listOf("clue"), listOf(Candidate("x", "y")), "uncertain", "next", false, source),
         emptyList(), null, null,
     )
 
     @Test fun onlyAcceptedMatchingRealEvidenceQualifiesForRealAchievement() {
         assertTrue(mission.evidenceAccepts(discovery(Source.ONLINE)))
+        assertTrue(progressOf(mission, discovery(Source.LOCAL)).realAchievementEligible)
+        assertFalse(mission.evidenceAccepts(discovery(Source.MOCK).copy(mode = RunMode.LOCAL)))
         assertFalse(mission.evidenceAccepts(discovery(Source.MOCK)))
         assertFalse(mission.evidenceAccepts(discovery(Source.ONLINE, ObservationCategory.PLANT)))
         assertFalse(mission.copy(acceptedAt = null).evidenceAccepts(discovery(Source.ONLINE)))
